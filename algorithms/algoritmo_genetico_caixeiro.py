@@ -16,6 +16,7 @@ class TSPGeneticResult:
     evaluations: int
     target_reached: bool
     stop_reason: str
+    history: tuple[float, ...] = ()  # melhor custo conhecido por geração
 
 
 class TSPGeneticAlgorithm:
@@ -133,8 +134,10 @@ class TSPGeneticAlgorithm:
                 evaluations=evaluations,
                 target_reached=True,
                 stop_reason="custo_aceitavel",
+                history=(best_cost,),
             )
 
+        history = [best_cost]
         stop_reason = "max_geracoes"
         generation = 0
         for generation in range(1, self.max_generations + 1):
@@ -170,6 +173,7 @@ class TSPGeneticAlgorithm:
             if costs[gen_best_idx] < best_cost:
                 best_cost = costs[gen_best_idx]
                 best_route = tuple(population[gen_best_idx])
+            history.append(best_cost)
 
             if target is not None and best_cost <= target:
                 stop_reason = "custo_aceitavel"
@@ -186,6 +190,7 @@ class TSPGeneticAlgorithm:
             evaluations=evaluations,
             target_reached=(stop_reason == "custo_aceitavel"),
             stop_reason=stop_reason,
+            history=tuple(history),
         )
 
 

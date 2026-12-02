@@ -1,93 +1,53 @@
 {
-  "python": "3.13.14",
+  "python": "3.12.8",
   "csv_origem": "CaixeiroGruposGA.csv",
   "pontos_por_regiao": 40,
   "total_pontos_visita": 160,
   "semente_base": 20261206,
   "formula_semente": "semente_base + rodada (comparacao pareada entre niveis de elitismo)",
   "parametros": {
-    "rodadas_por_config": 3,
+    "rodadas_por_config": 2,
     "populacao": 60,
-    "max_geracoes": 500,
+    "max_geracoes": 200,
     "torneio": 3,
     "taxa_recombinacao": 0.9,
     "taxa_mutacao": 0.01,
     "valores_elitismo": [
       0,
-      1,
-      2,
-      5,
-      10
+      1
     ],
-    "otimo_referencia_2opt": 1715.74,
-    "tolerancia_epsilon": 4284.26,
-    "custo_aceitavel": 6000.0
+    "otimo_referencia_2opt": 1631.5363,
+    "tolerancia_epsilon": 978.9218,
+    "custo_aceitavel": 2610.4581
   },
   "resumo_elitismo": [
     {
       "elitismo_ne": 0,
-      "rodadas": 3,
-      "atingiram_alvo": 3,
-      "taxa_sucesso": 1.0,
-      "modas_geracoes_sucesso": "[133, 140, 142]",
-      "frequencia_moda": 1,
-      "media_geracoes_sucesso": 138.33,
-      "melhor_custo": 5932.3804,
-      "custo_medio": 5958.2097,
-      "pior_custo": 5982.0006,
-      "tempo_total_segundos": 2.063
+      "rodadas": 2,
+      "atingiram_alvo": 0,
+      "taxa_sucesso": 0.0,
+      "modas_geracoes_sucesso": "[]",
+      "frequencia_moda": 0,
+      "classe_modal_geracoes": "",
+      "media_geracoes_sucesso": "",
+      "melhor_custo": 5172.7444,
+      "custo_medio": 5376.3008,
+      "pior_custo": 5579.8571,
+      "tempo_medio_segundos": 0.644
     },
     {
       "elitismo_ne": 1,
-      "rodadas": 3,
-      "atingiram_alvo": 2,
-      "taxa_sucesso": 0.6667,
-      "modas_geracoes_sucesso": "[106, 263]",
-      "frequencia_moda": 1,
-      "media_geracoes_sucesso": 184.5,
-      "melhor_custo": 5915.7751,
-      "custo_medio": 6166.1418,
-      "pior_custo": 6616.0112,
-      "tempo_total_segundos": 4.1734
-    },
-    {
-      "elitismo_ne": 2,
-      "rodadas": 3,
-      "atingiram_alvo": 1,
-      "taxa_sucesso": 0.3333,
-      "modas_geracoes_sucesso": "[96]",
-      "frequencia_moda": 1,
-      "media_geracoes_sucesso": 96.0,
-      "melhor_custo": 5999.6433,
-      "custo_medio": 6313.4357,
-      "pior_custo": 6662.3291,
-      "tempo_total_segundos": 4.5726
-    },
-    {
-      "elitismo_ne": 5,
-      "rodadas": 3,
-      "atingiram_alvo": 1,
-      "taxa_sucesso": 0.3333,
-      "modas_geracoes_sucesso": "[325]",
-      "frequencia_moda": 1,
-      "media_geracoes_sucesso": 325.0,
-      "melhor_custo": 5856.8034,
-      "custo_medio": 6575.4264,
-      "pior_custo": 6949.0904,
-      "tempo_total_segundos": 5.526
-    },
-    {
-      "elitismo_ne": 10,
-      "rodadas": 3,
-      "atingiram_alvo": 1,
-      "taxa_sucesso": 0.3333,
-      "modas_geracoes_sucesso": "[322]",
-      "frequencia_moda": 1,
-      "media_geracoes_sucesso": 322.0,
-      "melhor_custo": 5996.1952,
-      "custo_medio": 6491.7105,
-      "pior_custo": 6794.2638,
-      "tempo_total_segundos": 5.2017
+      "rodadas": 2,
+      "atingiram_alvo": 0,
+      "taxa_sucesso": 0.0,
+      "modas_geracoes_sucesso": "[]",
+      "frequencia_moda": 0,
+      "classe_modal_geracoes": "",
+      "media_geracoes_sucesso": "",
+      "melhor_custo": 6073.0916,
+      "custo_medio": 6558.4121,
+      "pior_custo": 7043.7326,
+      "tempo_medio_segundos": 0.5849
     }
   ]
 }

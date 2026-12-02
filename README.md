@@ -1,19 +1,17 @@
 # av3-ia
 
 Trabalho AV3 de Inteligência Artificial (UNIFOR): busca e otimização meta-heurística.
-Escopo implementado até o momento: **issues #01 a #11** (Parte 1 contínua, Parte 2.1 — 8 rainhas e Parte 2.2 — caixeiro-viajante 3D).
+Escopo: Parte 1 (busca contínua), 2.1 (8 rainhas), 2.2 (caixeiro-viajante 3D), 2.3 (comparação em 50 dimensões) e relatório em LaTeX.
 
-Implementado e verificado localmente em Python 3.12.5 (Parte 1) e Python 3.13.14 (Parte 2), usando somente a biblioteca padrão. Nenhuma biblioteca de algoritmos de otimização é utilizada. Não há dependências a instalar.
+Python 3.12 ou superior. As Partes 1, 2.1 e 2.2 usam a biblioteca padrão; a Parte 2.3 e os gráficos usam NumPy e Matplotlib. Nenhuma biblioteca de algoritmos de otimização é utilizada.
 
-## Status das issues
-
-| Escopo | Issues | Status |
-|---|---|---|
-| Parte 1 — Busca contínua (HC, LRS, GRS, 6 funções, modas e parâmetros) | #01 a #07 | Concluído |
-| Parte 2.1 — 8 Rainhas (Têmpera Simulada + coleta das 92 soluções e custo) | #08 e #09 | Concluído |
-| Parte 2.2 — Caixeiro-Viajante 3D (dados, custo, GA, moda e elitismo) | #10 e #11 | Concluído |
-| Parte 2.3 — Comparação em $n=50$ (GA não canônico SBX/Gaussiana vs. baixa memória) | Pendente | A fazer |
-| Consolidação — Unificação em `main.py`, limpeza e relatório final | Pendente | A fazer |
+```powershell
+pip install -r requirements.txt
+python main.py              # testes, experimentos completos, figuras e tabelas
+python main.py --rapido     # versão curta para conferir que tudo executa
+python main.py --verificar  # testes e conferência dos resultados salvos
+python main.py --graficos   # somente figuras e tabelas
+```
 
 ## Estrutura
 
@@ -37,8 +35,18 @@ Implementado e verificado localmente em Python 3.12.5 (Parte 1) e Python 3.13.14
   - `algorithms/algoritmo_genetico_caixeiro.py`: classe `TSPGeneticAlgorithm` (alias `AlgoritmoGeneticoCaixeiro`).
   - `experimento_caixeiro.py`: modos rápido/completo, moda de gerações e comparação de elitismo ($N_e$).
   - `tests/test_caixeiro.py`: testes de leitura do CSV, custo exato, crossover OX1, mutação swap e critérios de parada.
+- **Parte 2.3 — Comparação em 50 dimensões:**
+  - `problema_50d.py`: função objetivo, domínio e interpretação adotada.
+  - `algorithms/algoritmo_genetico_continuo.py`: classe `AlgoritmoGeneticoContinuo` (torneio, SBX, mutação gaussiana, elitismo).
+  - `algorithms/tempera_simulada_continua.py`: classe `TemperaSimuladaContinua`.
+  - `experimento_comparacao.py`: tamanhos de população, comparação e convergência.
+  - `tests/test_comparacao.py`: testes da função, dos operadores e das buscas.
+- **Execução e relatório:**
+  - `main.py`: ponto de entrada único.
+  - `graficos.py` e `tabelas.py`: figuras e tabelas geradas a partir de `resultados/`.
+  - `relatorio/relatorio.tex`: relatório no formato IEEE.
 - **Saídas:**
-  - `resultados/`: CSVs e metadados das execuções locais (`rapido/`, `completo/`, `rainhas/` e `caixeiro/`).
+  - `resultados/`: CSVs e metadados das execuções (`rapido/`, `completo/`, `rainhas/`, `caixeiro/` e `comparacao/`).
 
 ---
 
@@ -76,7 +84,7 @@ print(result.best_point, result.objective_value,
       result.iterations, result.evaluations, result.stop_reason)
 ```
 
-- **HC:** começa no limite inferior de cada variável. Usa distância euclidiana (`L2`) em 8 direções normalizadas e dois raios (`epsilon` e `epsilon/2`), até 16 candidatos por iteração, avançando apenas com melhora estrita.
+- **HC:** começa no limite inferior de cada variável. A cada iteração sorteia 16 vizinhos uniformes com `|x_best - y| <= epsilon` em cada coordenada e avança para o melhor deles apenas com melhora estrita.
 - **LRS:** começa uniforme na caixa; perturbação gaussiana $\mathcal{N}(\text{melhor}_{x_j}, \sigma^2)$ com $0 < \sigma < 1$. Rejeita candidatos fora da caixa sem avaliar.
 - **GRS:** amostragem uniforme independente na caixa a cada iteração. Não recebe `sigma` por inconsistência com o sorteio uniforme (documentado na issue #04).
 - **Parada:** teto de `1000` iterações e parada antecipada `patience=100` (motivos `sem_melhora` ou `max_iteracoes`).
@@ -105,7 +113,9 @@ Sucessos no experimento principal (`1.800` rodadas, `resultados/completo/modas.c
 | f5 | 0/100 | 7/100 | 0/100 |
 | f6 | 0/100 | 0/100 | 0/100 |
 
-Varredura de parâmetros (`6.600` rodadas, `resultados/completo/parametros_menores.csv`): menores valores testados aprovados: **f1/HC $\varepsilon=0.2$**, **f1/LRS $\sigma=0.5$** e **f3/HC $\varepsilon=1.0$**.
+Varredura de parâmetros (`6.600` rodadas, `resultados/completo/parametros_menores.csv`): os menores valores testados com pelo menos 90 sucessos são **f1/HC $\varepsilon=0.2$** e **f1/LRS $\sigma=0.5$**. O mesmo arquivo registra o menor valor que encontra o ótimo ao menos uma vez.
+
+A moda é calculada sobre os valores arredondados para 2 casas (mesma ordem da tolerância).
 
 ---
 
@@ -150,36 +160,67 @@ Arquivos gerados: `resultados/rainhas/solucoes_92.csv` e `resultados/rainhas/res
 
 ### Operadores e critério de parada
 
-- **População e gerações:** $N = 60$ indivíduos, teto de `500` gerações.
+- **População e gerações:** $N = 200$ indivíduos, teto de `5000` gerações.
 - **Seleção:** torneio com $n_{st} = 3$ competidores (slide 73/108).
 - **Recombinação:** crossover de dois pontos adaptado a permutações (*Order Crossover / OX1*), com $p_c = 0.90$, propagando o segmento sorteado e completando os demais genes sem repetição.
 - **Mutação:** troca (*swap*) de dois genes distintos com probabilidade $p_m = 1\%$ (`0.01`).
-- **Parada (slide 77/108 — ref. slide 31/61 no enunciado):** encerra ao atingir `max_geracoes` ou custo aceitável $\Psi(x) \le \Psi(x^*) + \epsilon$ (referência independente 2-opt = `1715.74`, limiar aceitável configurado em `6000.0`).
+- **Parada:** encerra ao atingir `max_geracoes` ou custo aceitável $\Psi(x) \le 1{,}6\,\Psi_{ref}$ (`2610,46`), em que $\Psi_{ref}$ = `1631,54` é a rota de vizinho mais próximo seguido de 2-opt (`TSPProblem.reference_route`).
 
 ### Avaliação de elitismo e moda de gerações (`experimento_caixeiro.py completo`)
 
-Executado com 15 rodadas pareadas por configuração (`semente_base=20261206`), variando $N_e \in \{0, 1, 2, 5, 10\}$:
+15 rodadas por configuração, com as mesmas sementes sem e com elitismo:
 
-| Elitismo ($N_e$) | Atingiram alvo | Taxa de sucesso | Moda de gerações (sucesso) | Média de gerações | Custo médio | Melhor custo | Tempo total |
-|---:|---:|---:|---|---:|---:|---:|---:|
-| **0** | **14/15** | **93,33%** | `[144]` (freq. 2) | **156,14** | **5975,88** | 5932,38 | 13,66 s |
-| 1 | 10/15 | 66,67% | `[106]` (freq. 2) | 160,40 | 6086,25 | 5915,78 | 19,45 s |
-| 2 | 7/15 | 46,67% | Empate (freq. 1) | 185,71 | 6175,67 | 5922,05 | 23,71 s |
-| 5 | 3/15 | 20,00% | Empate (freq. 1) | 314,67 | 6455,45 | 5856,80 | 29,99 s |
-| 10 | 5/15 | 33,33% | Empate (freq. 1) | 259,40 | 6561,42 | 5918,77 | 24,51 s |
+| Elitismo ($N_e$) | Atingiram alvo | Classes modais de gerações | Média de gerações | Melhor custo | Custo médio | Pior custo |
+|---:|---:|---|---:|---:|---:|---:|
+| 0 | 14/15 | 1001–1500 e 2001–2500 | 2721 | 2588,4 | 2614,0 | 2748,8 |
+| 1 | 9/15 | 2001–2500, 2501–3000 e 4001–4500 | 2833 | 2588,2 | 2766,2 | 3538,2 |
 
-**Conclusão observada:** com $p_m = 1\%$ em 160 cidades, a inclusão de elitismo reduziu a diversidade populacional e aumentou a convergência prematura; a configuração sem elitismo ($N_e = 0$) obteve o melhor equilíbrio entre taxa de sucesso, custo médio e tempo.
+Os números exatos de gerações não se repetem, por isso a moda é apresentada em classes de 500. Nesta configuração o elitismo não se mostrou necessário.
 
-Arquivos gerados: `resultados/caixeiro/completo/rodadas.csv`, `resumo_elitismo.csv` e `metadados.json`.
+O experimento completo usa metade dos núcleos e leva vários minutos em um notebook simples.
+
+---
+
+## Parte 2.3 — Comparação em 50 dimensões
+
+- **Função:** $f(x) = 10n + \sum_{i=1}^{n}(x_i^2 - 10\cos(\pi x_i))$, $n = 50$, domínio adotado $[-5.12, 5.12]^{50}$.
+- **GA não canônico:** torneio de 3, SBX ($\eta = 1$, $p_c = 0.9$), mutação gaussiana ($p_m = 0.01$ por gene, $\sigma = 1$), elite 2, 1000 gerações.
+- **Método de baixa memória:** Têmpera Simulada, uma coordenada por iteração, $T$ de 100 a 0,001.
+
+10 rodadas por configuração (`resultados/comparacao/completo/resumo.csv`):
+
+| Método | Avaliações | Média | Melhor | Tempo médio |
+|---|---:|---:|---:|---:|
+| GA N=20 | 20 020 | 5,895 | 0,548 | 0,18 s |
+| **GA N=50** | 50 050 | **0,029** | 0,009 | 0,27 s |
+| GA N=100 | 100 100 | 0,054 | 0,009 | 0,37 s |
+| GA N=200 | 200 200 | 1,576 | 0,295 | 0,52 s |
+| GA N=400 | 400 400 | 30,039 | 18,372 | 1,19 s |
+| Têmpera | 50 050 | 0,121 | 0,083 | 1,53 s |
+| Têmpera | 100 100 | 0,069 | 0,057 | 3,07 s |
+
+$N = 50$ apresentou o melhor equilíbrio entre qualidade e custo.
+
+---
+
+## Relatório
+
+Fonte em `relatorio/relatorio.tex` (classe `IEEEtran`), com figuras em `relatorio/figuras/` e tabelas em `relatorio/tabelas/`. Para gerar o PDF, envie a pasta `relatorio/` ao Overleaf ou, com LaTeX instalado:
+
+```powershell
+cd relatorio
+pdflatex relatorio.tex
+pdflatex relatorio.tex
+```
 
 ---
 
 ## Comandos para reproduzir
 
-Execute na raiz do repositório (`av3-ia/`):
+Execute na raiz do repositório (`av3-ia/`). `python main.py` roda tudo; os comandos individuais são:
 
 ```powershell
-# Suíte completa de testes unitários (25 testes: Parte 1 + 8 Rainhas + Caixeiro)
+# Suíte completa de testes unitários
 python -m unittest discover -s tests -v
 
 # Parte 1 — Busca contínua
@@ -195,18 +236,12 @@ python experimento_rainhas.py --verificar
 # Parte 2.2 — Caixeiro-Viajante 3D (GA)
 python experimento_caixeiro.py rapido
 python experimento_caixeiro.py completo
+
+# Parte 2.3 — Comparação em 50 dimensões
+python experimento_comparacao.py rapido
+python experimento_comparacao.py completo
+
+# Figuras e tabelas do relatório
+python graficos.py
+python tabelas.py
 ```
-
----
-
-## Próximas etapas (para finalizar o trabalho)
-
-1. **Parte 2.3 — Comparação em $n = 50$:**
-   - Minimizar $f(x) = 10n + \sum_{i=1}^{n}(x_i^2 - 10\cos(\pi x_i))$ com $n = 50$ (atenção ao $\pi x_i$ em vez de $2\pi x_i$, e documentar o domínio adotado, ex.: $[-5.12, 5.12]^{50}$).
-   - Implementar **GA não canônico em ponto flutuante** com recombinação **SBX ($\eta = 1$)** (slides 99–101/108) e **mutação gaussiana** (slides 103–104/108), analisando diferentes tamanhos de população ($N$) quanto a convergência e custo computacional.
-   - Comparar o GA com um método de busca de baixo consumo de memória visto em sala (ex.: LRS ou Têmpera Simulada contínua).
-2. **Unificação e limpeza do projeto (`main.py`):**
-   - Atualmente cada etapa possui seu próprio script de execução (`experimento.py`, `experimento_rainhas.py`, `experimento_caixeiro.py`) e arquivos de teste/validação separados em `tests/`.
-   - Ao finalizar a Parte 2.3, criar um **`main.py` único na raiz** para orquestrar a execução de todas as etapas, rodar a validação/testes e auditar os resultados a partir de um único comando (ex.: `python main.py` ou `python main.py --verificar`), limpando eventuais scripts auxiliares ou arquivos temporários antes da entrega final.
-3. **Relatório técnico (Seção 5 do enunciado):**
-   - Consolidar todas as tabelas, gráficos e análises no modelo do curso (Título, Resumo, Introdução, Metodologia, Resultados, Conclusões e Referências).

@@ -1,13 +1,13 @@
-problema,algoritmo,parametro,menor_valor_testado_aprovado,criterio
-f1,HC,epsilon,0.2,>=90 de 100 com erro absoluto <=0.01
-f1,LRS,sigma,0.5,>=90 de 100 com erro absoluto <=0.01
-f2,HC,epsilon,,>=90 de 100 com erro absoluto <=0.01
-f2,LRS,sigma,,>=90 de 100 com erro absoluto <=0.01
-f3,HC,epsilon,1.0,>=90 de 100 com erro absoluto <=0.01
-f3,LRS,sigma,,>=90 de 100 com erro absoluto <=0.01
-f4,HC,epsilon,,>=90 de 100 com erro absoluto <=0.01
-f4,LRS,sigma,,>=90 de 100 com erro absoluto <=0.01
-f5,HC,epsilon,,>=90 de 100 com erro absoluto <=0.01
-f5,LRS,sigma,,>=90 de 100 com erro absoluto <=0.01
-f6,HC,epsilon,,>=90 de 100 com erro absoluto <=0.01
-f6,LRS,sigma,,>=90 de 100 com erro absoluto <=0.01
+problema,algoritmo,parametro,menor_valor_que_encontra,menor_valor_testado_aprovado,criterio
+f1,HC,epsilon,0.2,0.2,>=90 de 100 com erro absoluto <=0.01
+f1,LRS,sigma,0.05,0.5,>=90 de 100 com erro absoluto <=0.01
+f2,HC,epsilon,1.0,,>=90 de 100 com erro absoluto <=0.01
+f2,LRS,sigma,0.05,,>=90 de 100 com erro absoluto <=0.01
+f3,HC,epsilon,1.0,,>=90 de 100 com erro absoluto <=0.01
+f3,LRS,sigma,,,>=90 de 100 com erro absoluto <=0.01
+f4,HC,epsilon,1.0,,>=90 de 100 com erro absoluto <=0.01
+f4,LRS,sigma,,,>=90 de 100 com erro absoluto <=0.01
+f5,HC,epsilon,,,>=90 de 100 com erro absoluto <=0.01
+f5,LRS,sigma,0.05,,>=90 de 100 com erro absoluto <=0.01
+f6,HC,epsilon,1.0,,>=90 de 100 com erro absoluto <=0.01
+f6,LRS,sigma,0.05,,>=90 de 100 com erro absoluto <=0.01

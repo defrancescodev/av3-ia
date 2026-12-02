@@ -55,11 +55,11 @@ class TestAlgorithms(unittest.TestCase):
             return sum(point)
 
         p = Problem("teste", "teste", objective, ((-2, 2),)*2, "max", 4, (2, 2))
-        r = HillClimbing(epsilon=0.1, max_iterations=1, patience=None).run(p)
+        r = HillClimbing(epsilon=0.1, max_iterations=1, patience=None).run(p, seed=7)
         self.assertEqual(seen[0], (-2, -2))
         self.assertEqual(r.evaluations, len(seen))
-        self.assertEqual(r.evaluations, 7)  # inicial + 3 direções válidas em cada raio
-        self.assertTrue(all(sqrt(sum((x+2)**2 for x in point)) <= 0.1+1e-14 for point in seen[1:]))
+        self.assertTrue(1 < r.evaluations <= 17)  # inicial + vizinhos dentro da caixa
+        self.assertTrue(all(abs(x+2) <= 0.1+1e-14 for point in seen[1:] for x in point))
         self.assertAlmostEqual(r.objective_value, max(sum(point) for point in seen))
 
     def test_lrs_rejects_outside_bounds_without_evaluation(self):
@@ -120,14 +120,14 @@ class TestAlgorithms(unittest.TestCase):
 
 class TestMode(unittest.TestCase):
     def test_precision_ties_and_no_repetitions(self):
-        self.assertEqual(group_value(1.23445), "1.2344")
-        self.assertEqual(group_value(1.23455), "1.2346")
+        self.assertEqual(group_value(1.245), "1.24")
+        self.assertEqual(group_value(1.255), "1.26")
         self.assertEqual(group_value(-0.00001), group_value(0.00001))
         rows = [{"problema": "f1", "algoritmo": "HC", "valor_objetivo": v, "sucesso": False}
                   for v in (1.00001, 1.00002, 2.00001, 2.00002)]
         table = mode_table(rows)[0]
         self.assertEqual(table["frequencia"], 2)
-        self.assertEqual(table["modas"], '["1.0000", "2.0000"]')
+        self.assertEqual(table["modas"], '["1.00", "2.00"]')
         table = mode_table(rows[::2])[0]
         self.assertEqual((table["frequencia"], table["quantidade_modas"]), (1, 2))
 

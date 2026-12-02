@@ -1,0 +1,28 @@
+{
+  "modo": "completo",
+  "python": "3.12.8",
+  "numpy": "2.4.2",
+  "dimensoes": 50,
+  "dominio": [
+    -5.12,
+    5.12
+  ],
+  "semente_base": 20261206,
+  "formula_semente": "semente_base + rodada",
+  "rodadas": 10,
+  "geracoes_ga": 1000,
+  "parametros_ga": {
+    "torneio": 3,
+    "pc": 0.9,
+    "eta": 1.0,
+    "pm": 0.01,
+    "sigma": 1.0,
+    "elite": 2
+  },
+  "parametros_tempera": {
+    "T_inicial": 100.0,
+    "T_final": 0.001,
+    "sigma": 1.0,
+    "epsilon": 1
+  }
+}

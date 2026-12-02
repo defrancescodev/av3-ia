@@ -1,5 +1,5 @@
 {
-  "python": "3.13.14",
+  "python": "3.12.8",
   "semente_base": 20261206,
   "formula_semente": "semente_base + indice_execucao (a partir de 0)",
   "parametros": {
@@ -17,7 +17,7 @@
     "taxa_sucesso": 0.925996,
     "iteracoes_acumuladas": 424254,
     "avaliacoes_acumuladas": 424781,
-    "tempo_total_segundos": 5.3291,
+    "tempo_total_segundos": 3.5448,
     "media_iteracoes_por_execucao": 805.04
   },
   "verificacao": {

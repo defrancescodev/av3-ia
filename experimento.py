@@ -8,13 +8,14 @@ from decimal import Decimal, ROUND_HALF_EVEN
 from math import isclose
 from pathlib import Path
 import platform
+from statistics import median
 from algorithms import HillClimbing, LocalRandomSearch, GlobalRandomSearch
 from problemas import PROBLEMS
 
 ALGORITHMS = {"HC": HillClimbing, "LRS": LocalRandomSearch, "GRS": GlobalRandomSearch}
 EPSILONS = (0.05, 0.1, 0.2, 0.5, 1., 2.)
 SIGMAS = (0.05, 0.1, 0.2, 0.5, 0.9)
-MODE_DECIMAL_PLACES = 4
+MODE_DECIMAL_PLACES = 2  # mesma ordem da tolerância de sucesso
 TOLERANCE = 0.01
 REQUIRED_SUCCESS_RATE = 0.90
 
@@ -68,10 +69,12 @@ def mode_table(rows):
         frequencies = Counter(group_value(r["valor_objetivo"]) for r in group)
         frequency = max(frequencies.values())
         modes = sorted((v for v, n in frequencies.items() if n == frequency), key=Decimal)
+        values = [r["valor_objetivo"] for r in group]
         table.append({"problema": problem, "algoritmo": algorithm,
                        "modas": json.dumps(modes), "frequencia": frequency,
                        "quantidade_modas": len(modes), "rodadas": len(group),
-                       "sucessos": sum(r["sucesso"] for r in group), "casas_decimais": MODE_DECIMAL_PLACES})
+                       "sucessos": sum(r["sucesso"] for r in group), "casas_decimais": MODE_DECIMAL_PLACES,
+                       "mediana": median(values), "minimo": min(values), "maximo": max(values)})
     return table
 
 
@@ -79,7 +82,7 @@ def analyze_parameters(base, patience):
     individual_results, summary, smallest_parameters = [], [], []
     for index, problem in enumerate(PROBLEMS):
         for name, parameter, values in (("HC", "epsilon", EPSILONS), ("LRS", "sigma", SIGMAS)):
-            approved = []
+            approved, found = [], []
             for value in values:
                 group = [run_trial(problem, name, r, trial_seed(base, index, r),
                                {parameter: value}, patience) for r in range(100)]
@@ -88,13 +91,16 @@ def analyze_parameters(base, patience):
                 passed = successes/len(group) >= REQUIRED_SUCCESS_RATE
                 if passed:
                     approved.append(value)
+                if successes:
+                    found.append(value)
                 summary.append({"problema": problem.identifier, "algoritmo": name,
                                "parametro": parameter, "valor": value, "rodadas": len(group),
                                "sucessos": successes, "taxa_sucesso": successes/len(group),
                                "criterio_satisfeito": passed, "tolerancia": TOLERANCE,
                                "taxa_exigida": REQUIRED_SUCCESS_RATE})
             smallest_parameters.append({"problema": problem.identifier, "algoritmo": name,
-                            "parametro": parameter, "menor_valor_testado_aprovado": min(approved) if approved else "",
+                            "parametro": parameter, "menor_valor_que_encontra": min(found) if found else "",
+                            "menor_valor_testado_aprovado": min(approved) if approved else "",
                             "criterio": ">=90 de 100 com erro absoluto <=0.01"})
     return individual_results, summary, smallest_parameters
 

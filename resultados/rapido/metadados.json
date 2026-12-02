@@ -1,6 +1,6 @@
 {
   "modo": "rapido",
-  "python": "3.12.5",
+  "python": "3.12.8",
   "semente_base": 20261206,
   "formula_semente": "base + indice_funcao*10000 + rodada (indices desde 0)",
   "max_iteracoes": 1000,
@@ -22,7 +22,7 @@
     0.5,
     0.9
   ],
-  "casas_moda": 4,
+  "casas_moda": 2,
   "arredondamento": "Decimal(str(valor)), ROUND_HALF_EVEN; todas as modas empatadas",
   "tolerancia_absoluta": 0.01,
   "taxa_sucesso_exigida": 0.9,

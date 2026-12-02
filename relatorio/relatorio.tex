@@ -1,0 +1,243 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\renewcommand\IEEEkeywordsname{Palavras-chave}
+\graphicspath{{figuras/}}
+
+\begin{document}
+
+\title{Busca e Otimização Meta-heurística em Domínios Contínuos e Combinatórios}
+
+\author{%
+\IEEEauthorblockN{Lucas Peixoto Magalhães}
+\IEEEauthorblockA{Matrícula 2310402}
+\and
+\IEEEauthorblockN{Lucas Barroso Sá}
+\IEEEauthorblockA{Matrícula 2426651}
+\and
+\IEEEauthorblockN{Samuel De Francesco}
+\IEEEauthorblockA{Matrícula 2314993}
+}
+
+\maketitle
+
+\begin{abstract}
+Este trabalho implementa e avalia meta-heurísticas em problemas contínuos e combinatórios. Hill Climbing, busca local aleatória e busca aleatória global foram comparados em seis funções de duas variáveis; a têmpera simulada foi aplicada ao problema das oito rainhas; um algoritmo genético, ao caixeiro-viajante em três dimensões; e um algoritmo genético de genes reais foi comparado à têmpera simulada em uma função de cinquenta variáveis. A busca local obteve os melhores resultados nas funções suaves. As noventa e duas soluções das oito rainhas foram obtidas em 527 execuções. No caixeiro-viajante, o custo aceitável foi atingido em quatorze de quinze rodadas sem elitismo. Em cinquenta dimensões, o algoritmo genético com cinquenta indivíduos apresentou o melhor equilíbrio entre qualidade e custo, enquanto a têmpera simulada usou muito menos memória.
+\end{abstract}
+
+\begin{IEEEkeywords}
+otimização meta-heurística, busca local, têmpera simulada, algoritmos genéticos, caixeiro-viajante
+\end{IEEEkeywords}
+
+\section{Introdução}
+Problemas de otimização procuram o vetor de variáveis que minimiza um custo ou maximiza um objetivo, respeitando restrições. Quando o espaço de estados é infinito ou cresce de forma combinatória, a enumeração é inviável e recorre-se a meta-heurísticas, que trocam a garantia de otimalidade por um custo computacional controlado \cite{russell,engelbrecht}.
+
+Este trabalho, desenvolvido para a disciplina de Inteligência Artificial, implementa e avalia quatro experimentos: (i) \emph{Hill Climbing} (HC), busca local aleatória (LRS) e busca aleatória global (GRS) em seis funções contínuas de duas variáveis; (ii) têmpera simulada (TS) no problema das 8 rainhas; (iii) um algoritmo genético (GA) para o caixeiro-viajante tridimensional; e (iv) a comparação entre um GA não canônico e a TS em uma função de 50 variáveis. Nenhuma biblioteca com algoritmos de otimização prontos foi utilizada.
+
+\section{Metodologia}
+
+\subsection{Funções contínuas}
+As funções avaliadas, com $\mathbf{x}=(x_1,x_2)$, são:
+\begin{align}
+f_1 &= x_1^2+x_2^2, \qquad x_j\in[-100,100]\ (\min)\\
+f_2 &= e^{-(x_1^2+x_2^2)}+2e^{-[(x_1-1{,}7)^2+(x_2-1{,}7)^2]} \nonumber\\
+    &\quad x_1\in[-2,4],\ x_2\in[-2,5]\ (\max)\\
+f_3 &= -20e^{-0{,}2\sqrt{0{,}5(x_1^2+x_2^2)}}-e^{0{,}5(\cos 2\pi x_1+\cos 2\pi x_2)} \nonumber\\
+    &\quad +20+e, \qquad x_j\in[-8,8]\ (\min)\\
+f_4 &= \sum_{j=1}^{2}\left(x_j^2-10\cos 2\pi x_j+10\right) \nonumber\\
+    &\quad x_j\in[-5{,}12,\,5{,}12]\ (\min)\\
+f_5 &= \tfrac{x_1\cos x_1}{20}+2e^{-x_1^2-(x_2-1)^2}+0{,}01x_1x_2 \nonumber\\
+    &\quad x_j\in[-10,10]\ (\max)\\
+f_6 &= x_1\sin 4\pi x_1 - x_2\sin(4\pi x_2+\pi)+1 \nonumber\\
+    &\quad x_j\in[-1,3]\ (\max)
+\end{align}
+No enunciado, o expoente da segunda gaussiana de $f_2$ aparece sem os parênteses externos. Adotou-se o sinal negativo sobre a soma dos quadrados, única leitura compatível com o gráfico fornecido (máximo próximo de 2).
+
+\subsection{Algoritmos de busca contínua}
+Todos os métodos mantêm a melhor solução $\mathbf{x}_{best}$, descartam candidatos fora da caixa sem avaliá-los e só aceitam melhora estrita.
+
+\textbf{HC:} parte do limite inferior do domínio. A cada iteração sorteia 16 vizinhos uniformes com $|x_{best,j}-y_j|\le\varepsilon$ e move-se para o melhor deles, se houver melhora. Adotou-se $\varepsilon=0{,}1$.
+
+\textbf{LRS:} parte de um ponto uniforme na caixa e gera um candidato $\mathbf{y}\sim\mathcal{N}(\mathbf{x}_{best},\sigma^2\mathbf{I})$ por iteração, com $\sigma=0{,}5$ \cite{solis}.
+
+\textbf{GRS:} gera um candidato uniforme em toda a caixa por iteração. Como a distribuição não depende de $\mathbf{x}_{best}$, o método não possui $\sigma$; a menção a esse parâmetro no item da GRS foi desconsiderada.
+
+Cada execução para em 1000 iterações ou após $t=100$ iterações sem melhora. Foram feitas $R=100$ rodadas por par função--algoritmo, com sementes registradas. A moda foi calculada sobre os valores objetivo arredondados para duas casas; quando nenhum valor se repete, a amostra é indicada como amodal. Uma rodada é um sucesso se $|f(\mathbf{x}_{best})-f^\star|\le 0{,}01$. O ótimo $f^\star$ é exato (zero) em $f_1$, $f_3$ e $f_4$ e foi estimado por malha refinada em $f_2$ ($2{,}0031$), $f_5$ ($2{,}0004$) e $f_6$ ($6{,}2524$).
+
+Para identificar o menor parâmetro, testaram-se $\varepsilon\in\{0{,}05;0{,}1;0{,}2;0{,}5;1;2\}$ e $\sigma\in\{0{,}05;0{,}1;0{,}2;0{,}5;0{,}9\}$, com 100 rodadas por valor. Registraram-se o menor valor que encontra o ótimo ao menos uma vez ($\varepsilon_{\ge1}$, $\sigma_{\ge1}$) e o menor com pelo menos 90 sucessos ($\varepsilon_{90\%}$, $\sigma_{90\%}$).
+
+\subsection{Têmpera simulada nas 8 rainhas}
+A solução é $\mathbf{x}\in\{1,\dots,8\}^8$, em que $x_i$ é a linha da rainha da coluna $i$. Sendo $h(\mathbf{x})$ o número de pares em mesma linha ou diagonal, a aptidão é
+\begin{equation}
+f(\mathbf{x})=28-h(\mathbf{x}).
+\end{equation}
+Trata-se, portanto, de um problema de \textbf{maximização}, com ótimo $f=28$. A implementação reproduz o exemplo do enunciado: $\mathbf{x}=[5\,1\,4\,2\,6\,1\,4\,7]$ resulta em $f=21$.
+
+A TS \cite{kirkpatrick} segue a estrutura do código discreto apresentado na disciplina. A perturbação sorteia uma única coluna e troca a linha daquela rainha, o que dá acesso a apenas 56 vizinhos entre os $8^8$ estados. Um candidato melhor é sempre aceito; caso contrário, é aceito com probabilidade $e^{\Delta f/T}$. A temperatura inicial é $T_0=5$, da ordem das variações de $f$, e decai geometricamente, $T_{k+1}=0{,}99\,T_k$. A execução para em $f=28$ ou em 2000 iterações. Para obter as 92 soluções, o algoritmo é reexecutado com novas sementes, descartando tabuleiros repetidos.
+
+\subsection{GA para o caixeiro-viajante 3D}
+A base \texttt{CaixeiroGruposGA.csv} tem a origem em $(0,0,0)$ e quatro regiões com $N_{pontos}=40$ pontos cada, todos utilizados (160 pontos). O cromossomo é uma permutação dos pontos e o custo $\Psi(\mathbf{x})$ é a distância euclidiana total partindo da origem e retornando a ela.
+
+O GA \cite{holland,goldberg} usa população $N=200$, no máximo 5000 gerações e seleção por torneio de três indivíduos. A recombinação, com $p_c=0{,}9$, é uma variação de dois pontos para permutações \cite{davis}: o trecho entre os cortes de um pai é copiado para o filho e as demais posições recebem os pontos restantes na ordem em que aparecem no outro pai, sem repetição. A mutação troca dois genes do mesmo indivíduo com probabilidade de 1\%.
+
+Como o ótimo é desconhecido, calculou-se uma rota de referência por vizinho mais próximo seguido de 2-opt \cite{croes}, com $\Psi_{ref}=1631{,}54$. Considerou-se aceitável $\Psi(\mathbf{x})\le\Psi_{ref}+\epsilon$, com $\epsilon=0{,}6\,\Psi_{ref}$ (limiar de $2610{,}46$), fixado após testes preliminares. O GA para ao atingir esse custo ou o limite de gerações. Para avaliar o elitismo, comparou-se a sua ausência ($N_e=0$) com a preservação do melhor indivíduo ($N_e=1$), em 15 rodadas cada, com as mesmas sementes nos dois casos. Como o número exato de gerações raramente se repete, a moda é apresentada em classes de 500 gerações.
+
+\subsection{Comparação em 50 dimensões}
+A função minimizada é
+\begin{equation}
+f(\mathbf{x})=10n+\sum_{i=1}^{n}\left(x_i^2-10\cos \pi x_i\right),\quad n=50.
+\end{equation}
+Manteve-se o argumento $\pi x_i$ do enunciado. O domínio não é informado e adotou-se $[-5{,}12,\,5{,}12]^{50}$, o da função de Rastrigin. O mínimo global é $f(\mathbf{0})=0$, e há mínimos locais próximos de $x_i=\pm2$ e $x_i=\pm4$.
+
+O \textbf{GA não canônico} tem genes reais, torneio de três, recombinação SBX \cite{deb} com $\eta=1$ e $p_c=0{,}9$, mutação gaussiana por gene ($p_m=0{,}01$, $\sigma=1$), dois indivíduos de elite e 1000 gerações. Testaram-se $N\in\{20,50,100,200,400\}$. Como método de baixo consumo de memória escolheu-se a \textbf{TS}, que mantém uma única solução em evolução: perturba uma coordenada por iteração com ruído gaussiano ($\sigma=1$) e resfria geometricamente de $T_0=100$ a $T_f=10^{-3}$. A TS recebeu o mesmo número de avaliações do GA com $N=50$ e com $N=100$. Cada configuração foi executada 10 vezes; os parâmetros de mutação e perturbação foram escolhidos em testes preliminares.
+
+\subsection{Reprodutibilidade}
+O código está em Python 3, com NumPy e Matplotlib apenas para vetorização e gráficos. A semente base é 20261206. O comando \texttt{python main.py} executa testes, experimentos, figuras e tabelas. Repositório: \url{https://github.com/defrancescodev/av3-ia}. Os tempos dependem da máquina; os demais valores são reproduzíveis.
+
+\section{Resultados e Discussão}
+
+\subsection{Busca contínua}
+
+\begin{table}[!t]
+\caption{Moda, mediana, melhor valor e sucessos em 100 rodadas}
+\label{tab:modas}
+\centering
+\resizebox{\columnwidth}{!}{\input{tabelas/modas.tex}}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{superficies.png}
+\caption{Funções $f_1$ a $f_6$ e a melhor solução de cada algoritmo nas 100 rodadas.}
+\label{fig:superficies}
+\end{figure*}
+
+A Tabela~\ref{tab:modas} resume os resultados e a Figura~\ref{fig:superficies} mostra as melhores soluções.
+
+O \textbf{HC} sofre com o ponto de partida fixo. Em $f_1$, com $\varepsilon=0{,}1$, cada coordenada avança no máximo 0,1 por iteração; seriam necessárias ao menos 1000 iterações perfeitas para percorrer as 100 unidades até a origem, e todas as rodadas terminam no limite de iterações, longe do ótimo. Nas demais funções ele para no primeiro ótimo local próximo ao canto inferior: o pico menor de $f_2$, vales periféricos de $f_3$ e $f_4$ e, em $f_6$, o próprio canto, que já é um máximo local. Por isso, de $f_2$ a $f_6$, a mesma moda aparece nas 100 rodadas.
+
+A \textbf{LRS} obteve os melhores resultados em funções suaves. Atingiu o ótimo de $f_1$ em 91 rodadas e o de $f_2$ em 52, sendo o restante retido no pico menor ou na região plana. Nas funções com muitos ótimos locais ($f_3$, $f_4$, $f_6$), o passo $\sigma<1$ raramente permite trocar de bacia de atração.
+
+A \textbf{GRS} não fica presa, mas tem pouca precisão: com a parada após 100 iterações sem melhora, usa em média menos de 200 iterações, insuficientes para amostrar perto do ótimo. Ainda assim, a melhor de suas 100 rodadas aproximou-se do ótimo nas seis funções, o que o HC não conseguiu.
+
+\begin{table}[!t]
+\caption{Menores parâmetros testados que encontram o ótimo}
+\label{tab:parametros}
+\centering
+\input{tabelas/parametros.tex}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{parametros.pdf}
+\caption{Percentual de sucesso em função de $\varepsilon$ (HC) e de $\sigma$ (LRS).}
+\label{fig:parametros}
+\end{figure*}
+
+A Tabela~\ref{tab:parametros} e a Figura~\ref{fig:parametros} mostram o efeito dos parâmetros. No HC, $\varepsilon=0{,}2$ é o menor valor testado que resolve $f_1$ em todas as rodadas, coerente com a distância a percorrer. Aberturas maiores permitem escapar de ótimos locais: em $f_2$, $\varepsilon=2$ leva a 89 sucessos. Na LRS há um compromisso: em $f_1$, passos pequenos param antes de chegar e passos grandes perdem precisão, com melhor resultado em $\sigma=0{,}5$; em $f_2$, a taxa cai à medida que $\sigma$ cresce. Em $f_3$ e $f_4$, nenhum $\sigma$ testado atingiu a tolerância.
+
+\subsection{Problema das 8 rainhas}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{rainhas.pdf}
+\caption{Primeira solução encontrada, evolução da aptidão nessa execução e número de soluções distintas ao longo das reexecuções.}
+\label{fig:rainhas}
+\end{figure*}
+
+\begin{table}[!t]
+\caption{Custo para encontrar as 92 soluções}
+\label{tab:rainhas}
+\centering
+\input{tabelas/rainhas.tex}
+\end{table}
+
+A Figura~\ref{fig:rainhas} mostra a aceitação de pioras no início da execução, enquanto a temperatura é alta, e o comportamento quase guloso no final. A Tabela~\ref{tab:rainhas} apresenta o custo da coleta completa. Cerca de 93\% das execuções encontraram uma solução, mas as repetições dominam o custo: a descoberta é rápida no início e lenta nas últimas soluções. Esse é o comportamento do problema do colecionador de cupons: se as 92 soluções fossem equiprováveis, seriam esperados $92\,H_{92}\approx 470$ sucessos para reunir todas, valor próximo dos 488 observados. As avaliações totais correspondem a cerca de 2,5\% dos $8^8$ arranjos. A Figura~\ref{fig:solucoes} apresenta os 92 tabuleiros obtidos.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{solucoes92.pdf}
+\caption{As 92 soluções das 8 rainhas, numeradas pela ordem de descoberta.}
+\label{fig:solucoes}
+\end{figure*}
+
+\subsection{Caixeiro-viajante 3D}
+
+\begin{table}[!t]
+\caption{Efeito do elitismo no GA (15 rodadas por valor)}
+\label{tab:caixeiro}
+\centering
+\resizebox{\columnwidth}{!}{\input{tabelas/caixeiro.tex}}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{rota.pdf}
+\caption{Melhor rota do GA e rota de referência. Primeiro trecho em verde e último em vermelho.}
+\label{fig:rota}
+\end{figure*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{elitismo.pdf}
+\caption{Convergência do GA na rodada 0, sem e com elitismo.}
+\label{fig:elitismo}
+\end{figure}
+
+A Tabela~\ref{tab:caixeiro} resume o experimento; os tempos foram medidos com rodadas em paralelo. Sem elitismo, 14 das 15 rodadas atingiram o custo aceitável, contra 9 com $N_e=1$. Os números exatos de gerações não se repetem; em classes de 500 gerações, as mais frequentes sem elitismo são 1001--1500 e 2001--2500, com três rodadas cada, e a média é de 2721 gerações.
+
+Na rodada 0 (Fig.~\ref{fig:elitismo}), o elitismo acelera a descida e chega antes ao alvo. No conjunto das rodadas, porém, essa vantagem não se mantém: o custo médio sobe de 2614 para 2766 e o pior caso, de 2749 para 3538. O comportamento é compatível com convergência prematura, pois a cópia garantida do melhor indivíduo reduz a diversidade e a mutação de 1\% pouco a repõe. Conclui-se que o elitismo não é necessário nesta configuração, ressalvando que 15 rodadas por nível dão um indício, e não uma prova estatística.
+
+A Figura~\ref{fig:rota} compara a melhor rota do GA (2588,2) com a referência (1631,5). O GA tende a visitar em sequência os pontos de uma mesma região, mas ainda faz travessias repetidas entre regiões e cruzamentos internos, ficando cerca de 59\% acima da referência. A mutação por troca raramente desfaz esses cruzamentos de arestas, operação que o 2-opt realiza diretamente.
+
+\subsection{Comparação em 50 dimensões}
+
+\begin{table*}[!t]
+\caption{GA não canônico e têmpera simulada em 50 dimensões (10 rodadas)}
+\label{tab:comparacao}
+\centering
+\input{tabelas/comparacao.tex}
+\end{table*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{comparacao.pdf}
+\caption{Convergência média em função do número de avaliações.}
+\label{fig:comparacao}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{populacao.pdf}
+\caption{Qualidade e tempo do GA em função do tamanho da população.}
+\label{fig:populacao}
+\end{figure}
+
+Entre os tamanhos testados (Tabela~\ref{tab:comparacao}), $N=50$ obteve o melhor equilíbrio: a menor média (0,029) com 50\,050 avaliações e 0,27~s por execução. Com $N=100$ o resultado é semelhante, ao custo do dobro de avaliações. A população de 20 indivíduos tem pouca diversidade e termina longe do ótimo (média 5,89). Já $N=200$ e $N=400$ não completam a convergência nas 1000 gerações (Figs.~\ref{fig:comparacao} e~\ref{fig:populacao}): nesta configuração, com elite fixa de dois indivíduos, populações maiores melhoram mais lentamente a cada geração.
+
+Com o mesmo orçamento de 50\,050 avaliações, o GA (0,029) superou a TS (0,121), que precisou do dobro de avaliações para chegar a 0,069. O GA também foi mais rápido, pois avalia a população de forma vetorizada, enquanto a TS avalia um ponto por vez. A vantagem da TS é a memória: cerca de 1,2~KiB para as soluções mantidas, contra 39~KiB do GA com $N=50$, além do menor desvio entre rodadas com 100\,100 avaliações (0,009).
+
+\section{Conclusões}
+A adequação de cada método dependeu da forma da função e dos parâmetros. A LRS foi a melhor opção nas funções suaves, o HC mostrou forte dependência do ponto inicial e da abertura $\varepsilon$, e a GRS explorou todo o domínio, porém com pouca precisão. Nas funções $f_3$ a $f_6$, nenhum dos três chegou a 90 sucessos em 100 rodadas.
+
+A têmpera simulada resolveu o problema das 8 rainhas e reuniu as 92 soluções em poucos segundos, com custo dominado pelas repetições. No caixeiro-viajante, o GA com operadores de permutação atingiu o limiar aceitável na maioria das rodadas, mas permaneceu acima da heurística 2-opt, e o elitismo não trouxe benefício. Em 50 dimensões, o GA não canônico com $N=50$ teve o melhor resultado por avaliação, e a TS destacou-se pelo baixo uso de memória. Como continuidade, sugere-se combinar o GA com uma busca local 2-opt e acrescentar reinícios aleatórios ao HC.
+
+\begin{thebibliography}{00}
+\bibitem{russell} S. Russell e P. Norvig, \emph{Artificial Intelligence: A Modern Approach}, 4. ed. Hoboken: Pearson, 2020.
+\bibitem{engelbrecht} A. P. Engelbrecht, \emph{Computational Intelligence: An Introduction}, 2. ed. Chichester: Wiley, 2007.
+\bibitem{solis} F. J. Solis e R. J.-B. Wets, ``Minimization by random search techniques,'' \emph{Mathematics of Operations Research}, v. 6, n. 1, p. 19--30, 1981.
+\bibitem{kirkpatrick} S. Kirkpatrick, C. D. Gelatt e M. P. Vecchi, ``Optimization by simulated annealing,'' \emph{Science}, v. 220, n. 4598, p. 671--680, 1983.
+\bibitem{holland} J. H. Holland, \emph{Adaptation in Natural and Artificial Systems}. Ann Arbor: University of Michigan Press, 1975.
+\bibitem{goldberg} D. E. Goldberg, \emph{Genetic Algorithms in Search, Optimization, and Machine Learning}. Reading: Addison-Wesley, 1989.
+\bibitem{davis} L. Davis, ``Applying adaptive algorithms to epistatic domains,'' em \emph{Proc. 9th Int. Joint Conf. on Artificial Intelligence}, 1985, p. 162--164.
+\bibitem{croes} G. A. Croes, ``A method for solving traveling-salesman problems,'' \emph{Operations Research}, v. 6, n. 6, p. 791--812, 1958.
+\bibitem{deb} K. Deb e R. B. Agrawal, ``Simulated binary crossover for continuous search space,'' \emph{Complex Systems}, v. 9, n. 2, p. 115--148, 1995.
+\end{thebibliography}
+
+\end{document}

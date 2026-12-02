@@ -1,26 +1,24 @@
-"""Hill Climbing com vizinhança finita na bola euclidiana."""
+"""Hill Climbing com vizinhos sorteados em |x_opt - y| <= epsilon."""
 
-from itertools import product
-from math import sqrt
+from random import Random
 from algorithms.base import Search, require_positive_finite
 
 
 class HillClimbing(Search):
-    def __init__(self, epsilon=0.1, *, max_iterations=1000, patience=100):
+    def __init__(self, epsilon=0.1, *, neighbors=16, max_iterations=1000, patience=100):
         super().__init__(max_iterations=max_iterations, patience=patience)
         require_positive_finite(epsilon, "epsilon")
+        if type(neighbors) is not int or neighbors < 1:
+            raise ValueError("vizinhos deve ser inteiro positivo")
         self.epsilon = epsilon
+        self.neighbors = neighbors
 
     def run(self, problem, *, seed=None):
-        directions = tuple(
-            tuple(v/sqrt(sum(x*x for x in d)) for v in d)
-            for d in product((-1, 0, 1), repeat=len(problem.bounds)) if any(d)
-        )
+        rng = Random(seed)
 
         def candidates(point):
-            for radius in (self.epsilon, self.epsilon/2):
-                for direction in directions:
-                    yield tuple(x + radius*d for x, d in zip(point, direction))
+            for _ in range(self.neighbors):
+                yield tuple(rng.uniform(x - self.epsilon, x + self.epsilon) for x in point)
 
         initial_point = tuple(a for a, _ in problem.bounds)
         return self._run(problem, initial_point, candidates)

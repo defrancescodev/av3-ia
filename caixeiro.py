@@ -148,6 +148,41 @@ class TSPProblem:
     def evaluate(self, route: Route) -> float:
         return self.route_cost(route)
 
+    def reference_route(self) -> Route:
+        """Rota de referência: vizinho mais próximo seguido de 2-opt.
+
+        Serve apenas para fixar o custo aceitável do GA; não prova otimalidade.
+        """
+        left = set(range(self.num_points))
+        route = [min(left, key=self._origin_dist.__getitem__)]
+        left.remove(route[0])
+        while left:
+            nearest = min(sorted(left), key=self._dist_matrix[route[-1]].__getitem__)
+            route.append(nearest)
+            left.remove(nearest)
+
+        # 2-opt sobre o ciclo fechado; a posição 0 representa a origem.
+        tour = [-1] + route
+
+        def dist(a, b):
+            if a == -1:
+                return self._origin_dist[b]
+            if b == -1:
+                return self._origin_dist[a]
+            return self._dist_matrix[a][b]
+
+        size = len(tour)
+        improved = True
+        while improved:
+            improved = False
+            for i in range(size - 1):
+                for j in range(i + 2, size):
+                    a, b, c, d = tour[i], tour[i + 1], tour[j], tour[(j + 1) % size]
+                    if a != d and dist(a, c) + dist(b, d) < dist(a, b) + dist(c, d) - 1e-10:
+                        tour[i + 1 : j + 1] = tour[i + 1 : j + 1][::-1]
+                        improved = True
+        return tuple(tour[1:])
+
     def random_route(self, rng: Random) -> Route:
         genes = list(range(self.num_points))
         rng.shuffle(genes)

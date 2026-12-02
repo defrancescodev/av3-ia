@@ -4,7 +4,7 @@ f1,HC,epsilon,0.1,100,0,0.0,False,0.01,0.9
 f1,HC,epsilon,0.2,100,100,1.0,True,0.01,0.9
 f1,HC,epsilon,0.5,100,100,1.0,True,0.01,0.9
 f1,HC,epsilon,1.0,100,100,1.0,True,0.01,0.9
-f1,HC,epsilon,2.0,100,0,0.0,False,0.01,0.9
+f1,HC,epsilon,2.0,100,100,1.0,True,0.01,0.9
 f1,LRS,sigma,0.05,100,1,0.01,False,0.01,0.9
 f1,LRS,sigma,0.1,100,19,0.19,False,0.01,0.9
 f1,LRS,sigma,0.2,100,51,0.51,False,0.01,0.9
@@ -14,8 +14,8 @@ f2,HC,epsilon,0.05,100,0,0.0,False,0.01,0.9
 f2,HC,epsilon,0.1,100,0,0.0,False,0.01,0.9
 f2,HC,epsilon,0.2,100,0,0.0,False,0.01,0.9
 f2,HC,epsilon,0.5,100,0,0.0,False,0.01,0.9
-f2,HC,epsilon,1.0,100,0,0.0,False,0.01,0.9
-f2,HC,epsilon,2.0,100,0,0.0,False,0.01,0.9
+f2,HC,epsilon,1.0,100,4,0.04,False,0.01,0.9
+f2,HC,epsilon,2.0,100,89,0.89,False,0.01,0.9
 f2,LRS,sigma,0.05,100,71,0.71,False,0.01,0.9
 f2,LRS,sigma,0.1,100,69,0.69,False,0.01,0.9
 f2,LRS,sigma,0.2,100,68,0.68,False,0.01,0.9
@@ -25,7 +25,7 @@ f3,HC,epsilon,0.05,100,0,0.0,False,0.01,0.9
 f3,HC,epsilon,0.1,100,0,0.0,False,0.01,0.9
 f3,HC,epsilon,0.2,100,0,0.0,False,0.01,0.9
 f3,HC,epsilon,0.5,100,0,0.0,False,0.01,0.9
-f3,HC,epsilon,1.0,100,100,1.0,True,0.01,0.9
+f3,HC,epsilon,1.0,100,2,0.02,False,0.01,0.9
 f3,HC,epsilon,2.0,100,0,0.0,False,0.01,0.9
 f3,LRS,sigma,0.05,100,0,0.0,False,0.01,0.9
 f3,LRS,sigma,0.1,100,0,0.0,False,0.01,0.9
@@ -36,8 +36,8 @@ f4,HC,epsilon,0.05,100,0,0.0,False,0.01,0.9
 f4,HC,epsilon,0.1,100,0,0.0,False,0.01,0.9
 f4,HC,epsilon,0.2,100,0,0.0,False,0.01,0.9
 f4,HC,epsilon,0.5,100,0,0.0,False,0.01,0.9
-f4,HC,epsilon,1.0,100,0,0.0,False,0.01,0.9
-f4,HC,epsilon,2.0,100,0,0.0,False,0.01,0.9
+f4,HC,epsilon,1.0,100,11,0.11,False,0.01,0.9
+f4,HC,epsilon,2.0,100,1,0.01,False,0.01,0.9
 f4,LRS,sigma,0.05,100,0,0.0,False,0.01,0.9
 f4,LRS,sigma,0.1,100,0,0.0,False,0.01,0.9
 f4,LRS,sigma,0.2,100,0,0.0,False,0.01,0.9
@@ -58,8 +58,8 @@ f6,HC,epsilon,0.05,100,0,0.0,False,0.01,0.9
 f6,HC,epsilon,0.1,100,0,0.0,False,0.01,0.9
 f6,HC,epsilon,0.2,100,0,0.0,False,0.01,0.9
 f6,HC,epsilon,0.5,100,0,0.0,False,0.01,0.9
-f6,HC,epsilon,1.0,100,0,0.0,False,0.01,0.9
-f6,HC,epsilon,2.0,100,0,0.0,False,0.01,0.9
+f6,HC,epsilon,1.0,100,2,0.02,False,0.01,0.9
+f6,HC,epsilon,2.0,100,3,0.03,False,0.01,0.9
 f6,LRS,sigma,0.05,100,1,0.01,False,0.01,0.9
 f6,LRS,sigma,0.1,100,1,0.01,False,0.01,0.9
 f6,LRS,sigma,0.2,100,0,0.0,False,0.01,0.9

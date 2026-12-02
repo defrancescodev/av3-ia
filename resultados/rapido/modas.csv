@@ -1,4 +1,4 @@
-problema,algoritmo,modas,frequencia,quantidade_modas,rodadas,sucessos,casas_decimais
-f1,HC,"[""1715.7288""]",1,1,1,0,4
-f1,LRS,"[""0.0056""]",1,1,1,1,4
-f1,GRS,"[""30.5924""]",1,1,1,0,4
+problema,algoritmo,modas,frequencia,quantidade_modas,rodadas,sucessos,casas_decimais,mediana,minimo,maximo
+f1,HC,"[""1919.76""]",1,1,1,0,2,1919.7618676775187,1919.7618676775187,1919.7618676775187
+f1,LRS,"[""0.01""]",1,1,1,1,2,0.0056197867639822515,0.0056197867639822515,0.0056197867639822515
+f1,GRS,"[""30.59""]",1,1,1,0,2,30.592361148732444,30.592361148732444,30.592361148732444

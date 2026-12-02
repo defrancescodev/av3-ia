@@ -17,6 +17,7 @@ class AnnealingResult:
     evaluations: int
     final_temperature: float
     stop_reason: str
+    history: tuple[float, ...] = ()  # aptidão do estado atual por iteração
 
 
 class SimulatedAnnealing:
@@ -100,6 +101,7 @@ class SimulatedAnnealing:
                 stop_reason="otimo_encontrado",
             )
 
+        history = [current_value]
         stop_reason = "max_iteracoes"
         iteration = 0
         for iteration in range(1, self.max_iterations + 1):
@@ -113,9 +115,11 @@ class SimulatedAnnealing:
                 if current_value > best_value:
                     best_board, best_value = current_board, current_value
                     if best_value == problem.optimal_value:
+                        history.append(current_value)
                         stop_reason = "otimo_encontrado"
                         break
 
+            history.append(current_value)
             temperature = self._cool(temperature)
 
         solved = problem.is_solution(best_board)
@@ -131,6 +135,7 @@ class SimulatedAnnealing:
             evaluations=evaluations,
             final_temperature=temperature,
             stop_reason=stop_reason,
+            history=tuple(history),
         )
 
 
