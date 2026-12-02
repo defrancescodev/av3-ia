@@ -142,7 +142,7 @@ Executado com `semente_base=20261206`, `temperatura_inicial=5.0`, `taxa_resfriam
 | Execuções sem solução no limite | 39 |
 | Iterações acumuladas | 424.254 (média de 805,04/execução) |
 | Avaliações acumuladas | 424.781 |
-| Tempo total | 5,33 s |
+| Tempo total | 3,54 s |
 
 Arquivos gerados: `resultados/rainhas/solucoes_92.csv` e `resultados/rainhas/resumo.json`.
 
