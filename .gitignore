@@ -11,3 +11,7 @@ tmp/
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+
+# saídas regeneradas por graficos.py e tabelas.py
+relatorio/figuras/
+relatorio/tabelas/

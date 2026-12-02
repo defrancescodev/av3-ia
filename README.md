@@ -1,7 +1,7 @@
 # av3-ia
 
 Trabalho AV3 de Inteligência Artificial (UNIFOR): busca e otimização meta-heurística.
-Escopo: Parte 1 (busca contínua), 2.1 (8 rainhas), 2.2 (caixeiro-viajante 3D), 2.3 (comparação em 50 dimensões) e relatório em LaTeX.
+Escopo: Parte 1 (busca contínua), 2.1 (8 rainhas), 2.2 (caixeiro-viajante 3D), 2.3 (comparação em 50 dimensões) e relatório ([`relatorio/relatorio.pdf`](relatorio/relatorio.pdf)).
 
 Python 3.12 ou superior. As Partes 1, 2.1 e 2.2 usam a biblioteca padrão; a Parte 2.3 e os gráficos usam NumPy e Matplotlib. Nenhuma biblioteca de algoritmos de otimização é utilizada.
 
@@ -44,7 +44,7 @@ python main.py --graficos   # somente figuras e tabelas
 - **Execução e relatório:**
   - `main.py`: ponto de entrada único.
   - `graficos.py` e `tabelas.py`: figuras e tabelas geradas a partir de `resultados/`.
-  - `relatorio/relatorio.tex`: relatório no formato IEEE.
+  - `relatorio/relatorio.pdf`: relatório no formato IEEE.
 - **Saídas:**
   - `resultados/`: CSVs e metadados das execuções (`rapido/`, `completo/`, `rainhas/`, `caixeiro/` e `comparacao/`).
 
@@ -205,13 +205,9 @@ $N = 50$ apresentou o melhor equilíbrio entre qualidade e custo.
 
 ## Relatório
 
-Fonte em `relatorio/relatorio.tex` (classe `IEEEtran`), com figuras em `relatorio/figuras/` e tabelas em `relatorio/tabelas/`. Para gerar o PDF, envie a pasta `relatorio/` ao Overleaf ou, com LaTeX instalado:
+O relatório está em [`relatorio/relatorio.pdf`](relatorio/relatorio.pdf). `python main.py --graficos` regenera as figuras e tabelas usadas nele em `relatorio/figuras/` e `relatorio/tabelas/`.
 
-```powershell
-cd relatorio
-pdflatex relatorio.tex
-pdflatex relatorio.tex
-```
+A base de entrada do caixeiro-viajante é `CaixeiroGruposGA.csv`, na raiz do repositório.
 
 ---
 
