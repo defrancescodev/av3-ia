@@ -1,0 +1,53 @@
+{
+  "f1": {
+    "ponto": [
+      0.0,
+      0.0
+    ],
+    "valor": 0.0,
+    "aproximada": false
+  },
+  "f2": {
+    "ponto": [
+      1.6973307049274444,
+      1.6973307013511654
+    ],
+    "valor": 2.003116746063169,
+    "aproximada": true,
+    "metodo": "malha 201x201 + 16 refinamentos, passo final <= 1e-10"
+  },
+  "f3": {
+    "ponto": [
+      0.0,
+      0.0
+    ],
+    "valor": 0.0,
+    "aproximada": false
+  },
+  "f4": {
+    "ponto": [
+      0.0,
+      0.0
+    ],
+    "valor": 0.0,
+    "aproximada": false
+  },
+  "f5": {
+    "ponto": [
+      0.01499924659729076,
+      1.0000375032424926
+    ],
+    "valor": 2.000449969062044,
+    "aproximada": true,
+    "metodo": "malha 201x201 + 16 refinamentos, passo final <= 1e-10"
+  },
+  "f6": {
+    "ponto": [
+      2.6274094605445866,
+      2.6274094605445866
+    ],
+    "valor": 6.25241038062895,
+    "aproximada": true,
+    "metodo": "malha 201x201 + 16 refinamentos, passo final <= 1e-10"
+  }
+}

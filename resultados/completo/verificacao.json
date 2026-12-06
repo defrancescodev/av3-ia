@@ -1,0 +1,18 @@
+[
+  {
+    "arquivo": "resultados\\completo\\rodadas.csv",
+    "linhas": 1800,
+    "pontos_e_objetivos_validos": true,
+    "contadores_e_chaves_validos": true,
+    "combinacoes_completas": true,
+    "reproducao_integral": true
+  },
+  {
+    "arquivo": "resultados\\completo\\parametros_rodadas.csv",
+    "linhas": 6600,
+    "pontos_e_objetivos_validos": true,
+    "contadores_e_chaves_validos": true,
+    "combinacoes_completas": true,
+    "reproducao_integral": true
+  }
+]

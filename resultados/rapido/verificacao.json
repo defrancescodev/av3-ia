@@ -1,0 +1,10 @@
+[
+  {
+    "arquivo": "resultados\\rapido\\rodadas.csv",
+    "linhas": 3,
+    "pontos_e_objetivos_validos": true,
+    "contadores_e_chaves_validos": true,
+    "combinacoes_completas": true,
+    "reproducao_integral": true
+  }
+]
