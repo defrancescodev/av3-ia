@@ -1,33 +1,52 @@
 # av3-ia
 
-Primeira etapa do trabalho de IA: busca contínua, escopo das issues 01 a 07.
-Implementado e verificado localmente em Python 3.12.5, usando somente a biblioteca
-padrão. Nenhuma biblioteca de algoritmos de otimização é utilizada. Não há
-dependências a instalar.
+Trabalho AV3 de Inteligência Artificial (UNIFOR): busca e otimização meta-heurística.
+Escopo implementado até o momento: **issues #01 a #11** (Parte 1 contínua, Parte 2.1 — 8 rainhas e Parte 2.2 — caixeiro-viajante 3D).
+
+Implementado e verificado localmente em Python 3.12.5 (Parte 1) e Python 3.13.14 (Parte 2), usando somente a biblioteca padrão. Nenhuma biblioteca de algoritmos de otimização é utilizada. Não há dependências a instalar.
+
+## Status das issues
+
+| Escopo | Issues | Status |
+|---|---|---|
+| Parte 1 — Busca contínua (HC, LRS, GRS, 6 funções, modas e parâmetros) | #01 a #07 | Concluído |
+| Parte 2.1 — 8 Rainhas (Têmpera Simulada + coleta das 92 soluções e custo) | #08 e #09 | Concluído |
+| Parte 2.2 — Caixeiro-Viajante 3D (dados, custo, GA, moda e elitismo) | #10 e #11 | Concluído |
+| Parte 2.3 — Comparação em $n=50$ (GA não canônico SBX/Gaussiana vs. baixa memória) | Pendente | A fazer |
+| Consolidação — Unificação em `main.py`, limpeza e relatório final | Pendente | A fazer |
 
 ## Estrutura
 
-- `problemas.py`: seis funções, caixas, sentidos de otimização e referências.
-- `algorithms/hill_climbing.py`: classe `HillClimbing`.
-- `algorithms/busca_local_aleatoria.py`: classe `LocalRandomSearch` (LRS).
-- `algorithms/busca_global_aleatoria.py`: classe `GlobalRandomSearch` (GRS).
-- `algorithms/base.py`: resultado, limites de execução e contadores compartilhados.
-- `experimento.py`: modos rápido/completo, modas, parâmetros e verificação.
-- `referencias.py`: auditoria numérica independente das referências aproximadas.
-- `tests/test_buscas.py`: testes das funções, restrições, métodos e reprodução.
-- `resultados/`: CSVs e metadados das execuções locais de 06/12/2026.
+- **Parte 1 — Busca contínua:**
+  - `problemas.py`: seis funções, caixas, sentidos de otimização e referências.
+  - `algorithms/base.py`: resultado, limites de execução e contadores compartilhados.
+  - `algorithms/hill_climbing.py`: classe `HillClimbing`.
+  - `algorithms/busca_local_aleatoria.py`: classe `LocalRandomSearch` (LRS).
+  - `algorithms/busca_global_aleatoria.py`: classe `GlobalRandomSearch` (GRS).
+  - `experimento.py`: modos rápido/completo, modas, parâmetros e verificação.
+  - `referencias.py`: auditoria numérica independente das referências aproximadas.
+  - `tests/test_buscas.py`: testes das funções, restrições, métodos e reprodução.
+- **Parte 2.1 — Problema das 8 rainhas:**
+  - `rainhas.py`: representação do tabuleiro, pares atacantes $h(x)$ e aptidão $f(x) = 28 - h(x)$.
+  - `algorithms/tempera_simulada.py`: classe `SimulatedAnnealing` (alias `TemperaSimulada`).
+  - `experimento_rainhas.py`: coleta das 92 soluções distintas, custo computacional e `--verificar`.
+  - `tests/test_rainhas.py`: testes do tabuleiro, perturbação, parada no ótimo e coleta das 92 soluções.
+- **Parte 2.2 — Caixeiro-viajante 3D (drone):**
+  - `CaixeiroGruposGA.csv`: base de 161 pontos (origem na região 0 + 4 regiões com 40 pontos cada).
+  - `caixeiro.py`: leitura do CSV, seleção de $N_{\text{pontos}}$ por região e cálculo de distância 3D com retorno à origem.
+  - `algorithms/algoritmo_genetico_caixeiro.py`: classe `TSPGeneticAlgorithm` (alias `AlgoritmoGeneticoCaixeiro`).
+  - `experimento_caixeiro.py`: modos rápido/completo, moda de gerações e comparação de elitismo ($N_e$).
+  - `tests/test_caixeiro.py`: testes de leitura do CSV, custo exato, crossover OX1, mutação swap e critérios de parada.
+- **Saídas:**
+  - `resultados/`: CSVs e metadados das execuções locais (`rapido/`, `completo/`, `rainhas/` e `caixeiro/`).
 
-Os arquivos vazios preexistentes em `algorithms/` foram preenchidos, conforme
-solicitado. O título inicial do README foi preservado e sua codificação convertida
-para UTF-8. Os demais arquivos foram acrescentados. Não houve publicação no GitHub.
+---
 
-## Fórmulas conferidas no PDF
+## Parte 1 — Busca contínua (Issues #01 a #07)
 
-Foram renderizadas e inspecionadas visualmente as páginas 1 a 5 do PDF
-`Trabalho_BuscaOtimização_Meta_Heurística__IA___2026_1 (1) (1).pdf`, em Downloads.
-As imagens de conferência estão em `tmp/pdfs/` (ignorado pelo Git). O PDF é uma
-referência para a seção 1; as demais seções estão fora desta etapa.
-Nas expressões abaixo, `x=x1`, `y=x2`, `exp(z)=e^z`, e os ângulos são em radianos.
+### Fórmulas conferidas no PDF
+
+Foram renderizadas e inspecionadas visualmente as páginas 1 a 5 do PDF do enunciado. Nas expressões abaixo, `x=x1`, `y=x2`, `exp(z)=e^z`, e os ângulos são em radianos.
 
 | ID | Função implementada | Caixa | Sentido |
 |---|---|---|---|
@@ -38,28 +57,14 @@ Nas expressões abaixo, `x=x1`, `y=x2`, `exp(z)=e^z`, e os ângulos são em radi
 | f5 | `x*cos(x)/20 + 2*exp(-x²-(y-1)²) + 0.01*x*y` | `[-10,10]²` | máximo |
 | f6 | `x*sin(4*pi*x) - y*sin(4*pi*y+pi) + 1` | `[-1,3]²` | máximo |
 
-**Interpretação da função 2 (p. 3):** o segundo expoente está impresso com
-`**2` e um `+` entre os termos, sem agrupamento inequívoco do sinal negativo.
-Adotou-se `-((x-1.7)²+(y-1.7)²)`: duas gaussianas com picos próximos de
-`(0,0)` e `(1.7,1.7)`, alturas próximas de 1 e 2, compatíveis com o gráfico.
-Uma leitura literal com o segundo quadrado positivo produziria crescimento
-exponencial na direção de y, incompatível com a superfície exibida. Essa
-interpretação permanece registrada para eventual confirmação com o professor.
+**Interpretação da função 2 (p. 3):** adotou-se `-((x-1.7)²+(y-1.7)²)`, confirmada posteriormente no slide 24/108 do material de aula (duas gaussianas com picos próximos de `(0,0)` e `(1.7,1.7)`).
 
-**Função 3 (p. 3):** a raiz abrange `0.5*(x²+y²)`; o segundo exponencial
-contém `0.5*(cos(2*pi*x)+cos(2*pi*y))`; o último termo é `e¹`.
-**Função 5 (p. 4):** apenas `x*cos(x)` é dividido por 20; o expoente da
-gaussiana é `-x²-(y-1)²`, e `0.01*x*y` está fora do exponencial.
-Essas duas expressões ficaram legíveis após renderização.
+**Função 3 (p. 3):** a raiz abrange `0.5*(x²+y²)`; o segundo exponencial contém `0.5*(cos(2*pi*x)+cos(2*pi*y))`; o último termo é `e¹`.
+**Função 5 (p. 4):** apenas `x*cos(x)` é dividido por 20; o expoente da gaussiana é `-x²-(y-1)²`, e `0.01*x*y` está fora do exponencial.
 
-## Contrato e decisões dos algoritmos
+### Contrato e decisões dos algoritmos contínuos
 
-Os identificadores Python estão em inglês: `Problem`, `Result`, `LocalRandomSearch`,
-`GlobalRandomSearch` e `run(problem, *, seed=None)`. Essa padronização foi solicitada
-após a implementação inicial e substitui os nomes anteriores em português.
-Os nomes dos arquivos, strings, mensagens, opções da CLI e campos dos CSVs
-permanecem em português. As strings técnicas de `__all__` acompanham os nomes
-das classes exportadas para manter os imports corretos.
+Os identificadores Python estão em inglês (`Problem`, `Result`, `LocalRandomSearch`, `GlobalRandomSearch` e `run(problem, *, seed=None)`), enquanto nomes de arquivos, mensagens, opções da CLI e colunas dos CSVs permanecem em português.
 
 ```python
 from algorithms import HillClimbing, LocalRandomSearch, GlobalRandomSearch
@@ -71,160 +76,27 @@ print(result.best_point, result.objective_value,
       result.iterations, result.evaluations, result.stop_reason)
 ```
 
-Cada chamada mantém todo o estado da rodada em variáveis locais. LRS e GRS
-usam seu próprio `random.Random(seed)`, sem alterar o gerador global. HC é
-determinístico e aceita a semente para manter o contrato comum. Semente `None`
-permite a inicialização aleatória padrão de Python nos métodos aleatórios.
+- **HC:** começa no limite inferior de cada variável. Usa distância euclidiana (`L2`) em 8 direções normalizadas e dois raios (`epsilon` e `epsilon/2`), até 16 candidatos por iteração, avançando apenas com melhora estrita.
+- **LRS:** começa uniforme na caixa; perturbação gaussiana $\mathcal{N}(\text{melhor}_{x_j}, \sigma^2)$ com $0 < \sigma < 1$. Rejeita candidatos fora da caixa sem avaliar.
+- **GRS:** amostragem uniforme independente na caixa a cada iteração. Não recebe `sigma` por inconsistência com o sorteio uniforme (documentado na issue #04).
+- **Parada:** teto de `1000` iterações e parada antecipada `patience=100` (motivos `sem_melhora` ou `max_iteracoes`).
 
-- **HC:** começa no limite inferior de cada variável. Usa distância euclidiana
-  (`L2`). Em duas dimensões, gera as oito direções não nulas de `{-1,0,1}²`,
-  normalizadas, em dois raios: `epsilon` e `epsilon/2`. São até 16 candidatos
-  por iteração, todos a distância de até epsilon do ponto no início da iteração,
-  salvo arredondamento numérico de ponto flutuante. Avalia todos os candidatos
-  válidos e avança ao de melhor valor somente se houver melhora estrita. Empates
-  mantêm o primeiro melhor avaliado. A ordem é raio maior antes do menor e ordem
-  lexicográfica das direções. A vizinhança finita não garante encontrar o melhor
-  ponto de toda a bola contínua.
-- **LRS:** começa uniforme na caixa. Em cada iteração gera um único candidato
-  com componentes gaussianas independentes `N(melhor_xj, sigma²)`. Sigma é
-  absoluto, em unidades das variáveis, com `0 < sigma < 1`. Só aceita melhora
-  estrita. Rejeita pontos fora da caixa sem avaliar, projetar ou sortear de novo;
-  a tentativa conta como iteração sem melhora.
-- **GRS:** começa uniforme na caixa e gera um novo candidato uniforme independente
-  em toda a caixa a cada iteração. Guarda o melhor avaliado. O melhor ponto não
-  influencia o próximo sorteio. A menção a sigma no parágrafo do GRS na p. 2
-  é inconsistente com esse sorteio uniforme: seus parâmetros são os limites da
-  caixa. Por isso GRS não recebe sigma nem participa da varredura de sigma.
-
-Todas as avaliações passam por validação da dimensão, valores finitos e limites
-inclusivos. Nenhum candidato inválido é avaliado. A avaliação inicial é contada
-separadamente e não consome iteração. Uma iteração de HC pode realizar várias
-avaliações; uma de LRS pode realizar zero ou uma; uma de GRS realiza uma.
-O limite de iterações não representa um orçamento igual de avaliações.
-
-O teto aceito é de 1.000 iterações. `patience=t` interrompe após t iterações
-consecutivas sem melhora estrita, incluindo rejeições por limites; qualquer
-melhora reinicia esse contador. `patience=None` desativa a parada antecipada.
-O padrão é `t=100`, comum a todos os experimentos. Motivos de parada:
-`sem_melhora` ou `max_iterations`; se ambos ocorrerem na mesma iteração, registra-se
-`sem_melhora`. A tolerância do experimento não altera a aceitação nem a parada.
-
-## Referências e critério de sucesso
+### Referências e resultados da Parte 1
 
 | Função | Ponto de referência | Valor de referência | Natureza |
 |---|---|---|---|
 | f1 | `(0,0)` | `0` | exato |
-| f2 | `(1.6973307049,1.6973307014)` | `2.003116746063169` | aproximado, interpretação adotada |
-| f3 | `(0,0)` | `0` | exato matemático; pequeno resíduo de ponto flutuante |
+| f2 | `(1.6973307049,1.6973307014)` | `2.003116746063169` | aproximado |
+| f3 | `(0,0)` | `0` | exato |
 | f4 | `(0,0)` | `0` | exato |
 | f5 | `(0.0149992466,1.0000375032)` | `2.000449969062044` | aproximado |
 | f6 | `(2.6274094605,2.6274094605)` | `6.25241038062895` | aproximado |
 
-As aproximações foram obtidas com `python referencias.py`: malha de 201×201
-pontos incluindo as bordas, seguida de refinamento dos 16 melhores pontos nas
-oito direções cartesianas, reduzindo o passo até `<=1e-10`. O procedimento está
-separado dos algoritmos do experimento e exporta `resultados/referencias.json`.
-Essa verificação numérica não é uma prova analítica de optimalidade global.
+Critério de sucesso: `abs(objective_value - otimo_referencia) <= 0.01`, com aprovação da configuração quando pelo menos `90/100` rodadas atingem a tolerância.
 
-Uma rodada tem sucesso quando `abs(objective_value - otimo_referencia) <= 0.01`.
-É uma tolerância absoluta no valor objetivo, sem critério adicional de distância
-ao ponto de referência. Uma configuração satisfaz o critério quando pelo menos
-90 de suas 100 rodadas têm sucesso. O menor parâmetro aprovado é **o menor entre
-os valores testados**, condicionado à caixa, vizinhança, orçamento, sementes e
-parada utilizados. Ausência de aprovação não prova impossibilidade.
+Sucessos no experimento principal (`1.800` rodadas, `resultados/completo/modas.csv`):
 
-## Comandos para reproduzir
-
-Execute na raiz do repositório, em Python 3.12 (sem instalação de pacotes):
-
-```powershell
-python referencias.py
-python experimento.py rapido
-python -m unittest discover -s tests -v
-python experimento.py completo
-python experimento.py rapido --verificar
-python experimento.py completo --verificar
-```
-
-A ordem executada foi: auditoria das referências, modo rápido com checagem
-automática de reprodução, testes, modo completo e verificações dos arquivos.
-`--verificar` relê os CSVs e executa novamente todas as rodadas com as sementes
-salvas, comparando pontos, valores, contadores e motivo de parada exatamente.
-Também confere combinações, índices de rodadas, limites e valores objetivos.
-
-O modo rápido faz uma rodada por método na f1. O completo faz 100 rodadas por
-combinação das seis funções com os três algoritmos, além de 100 rodadas por
-configuração da análise de parâmetros. Usa HC com `epsilon=0.1` e LRS com
-`sigma=0.5` na tabela principal, e compara:
-
-- HC: `epsilon ∈ {0.05, 0.1, 0.2, 0.5, 1.0, 2.0}`.
-- LRS: `sigma ∈ {0.05, 0.1, 0.2, 0.5, 0.9}`.
-
-A semente-base é `20261206`; a semente de cada rodada é
-`base + indice_funcao*10000 + rodada`, com índices iniciando em zero.
-A mesma semente é utilizada para métodos e configurações da mesma função/rodada,
-permitindo comparação pareada. Cada chamada é independente, sem transportar
-o melhor ponto ou o estado do gerador de rodadas anteriores. HC repetido retorna
-o mesmo resultado em suas 100 rodadas por ser determinístico.
-
-Outros diretórios e desativação da parada antecipada são configuráveis:
-
-```powershell
-python experimento.py rapido --saida resultados/rapido_sem_parada --paciencia 0 --semente 42
-```
-
-Esse comando é apenas um exemplo opcional; os resultados registrados usam
-os valores padrão. A reprodução exata deve usar a mesma versão de Python;
-não se promete identidade bit a bit entre versões/plataformas.
-
-## Arquivos gerados
-
-Em `resultados/rapido/` e `resultados/completo/`:
-
-- `rodadas.csv`: resultados individuais, pontos, valores não arredondados,
-  sementes, parâmetros, iterações, avaliações, parada, referência, erro e sucesso.
-- `modas.csv`: tabela com uma linha por combinação função/algoritmo.
-- `metadados.json`: modo, sementes, parâmetros, tolerância, precisão e checagens.
-- `verificacao.json`: validação e reprodução integral geradas por `--verificar`.
-
-Adicionalmente em `resultados/completo/`:
-
-- `parametros_rodadas.csv`: 6.600 rodadas = 6 funções × (6 epsilons + 5 sigmas) × 100.
-- `parametros_resumo.csv`: 66 configurações com número de sucessos e critério satisfeito.
-- `parametros_menores.csv`: 12 linhas, uma por função/método, com menor valor testado
-  aprovado; campo vazio significa que nenhum satisfez o critério.
-
-As modas agrupam o **valor objetivo**, arredondado a quatro casas decimais por
-`Decimal(str(valor))`, regra `ROUND_HALF_EVEN`; zero negativo e positivo são
-unificados. Todos os valores empatados na frequência máxima são mantidos no
-campo JSON `modas`, ordenados numericamente. Quando todos aparecem só uma vez,
-todos são listados e `frequencia=1`, indicando ausência de moda única informativa.
-O arredondamento serve apenas à moda; o sucesso usa valores não arredondados.
-
-## Verificação do modo rápido
-
-Passaram as três checagens de validade de ponto/valor e reprodução integral da
-semente. Valores obtidos na f1: HC `1715.7287525377153`, LRS
-`0.0056197867639822515`, GRS `30.592361148732444`.
-Os resultados incluem os contadores e o motivo de parada no CSV.
-
-## Verificação dos algoritmos
-
-Os 10 testes passaram. Cobrem as seis fórmulas e caixas, referências, reprodução
-na mesma instância após outra chamada, vizinhança L2 e melhor candidato de HC,
-rejeição de candidatos inválidos sem avaliação, centro gaussiano de LRS,
-sequência uniforme de GRS, parada antecipada/teto, parâmetros inválidos e
-precisão/empates da moda.
-
-## Verificação do experimento completo
-
-O CSV principal contém **1.800 rodadas**, com 100 em cada uma das 18 combinações.
-Todas as soluções têm ponto válido e objetivo consistente. A reprodução integral
-dos pontos, valores, contadores e paradas das 1.800 rodadas foi verificada.
-A tabela de modas está em `resultados/completo/modas.csv`. Sucessos com os
-parâmetros padrão:
-
-| Função | HC (ε=0.1) | LRS (σ=0.5) | GRS |
+| Função | HC ($\varepsilon=0.1$) | LRS ($\sigma=0.5$) | GRS |
 |---|---:|---:|---:|
 | f1 | 0/100 | 91/100 | 0/100 |
 | f2 | 0/100 | 52/100 | 5/100 |
@@ -233,45 +105,108 @@ parâmetros padrão:
 | f5 | 0/100 | 7/100 | 0/100 |
 | f6 | 0/100 | 0/100 | 0/100 |
 
-Esses resultados medem o desempenho sob as escolhas documentadas; uma execução
-válida não implica atingir a tolerância. Na f1, a distância inicial até a origem
-é `100*sqrt(2)`, maior que `1000*0.1`: HC com epsilon inicial não pode alcançar
-a origem nesse orçamento. Em funções multimodais há retenção em ótimos locais.
+Varredura de parâmetros (`6.600` rodadas, `resultados/completo/parametros_menores.csv`): menores valores testados aprovados: **f1/HC $\varepsilon=0.2$**, **f1/LRS $\sigma=0.5$** e **f3/HC $\varepsilon=1.0$**.
 
-## Verificação da análise de parâmetros
+---
 
-Os CSVs adicionais contêm **6.600 rodadas**, distribuídas por 66 configurações.
-Todas também foram reproduzidas integralmente com as sementes salvas.
-As tabelas mostram quantas de 100 rodadas atingiram a tolerância em cada
-configuração. A aprovação exige pelo menos 90 sucessos.
+## Parte 2.1 — Problema das 8 Rainhas com Têmpera Simulada (Issues #08 e #09)
 
-| Função | HC ε=0.05 | ε=0.1 | ε=0.2 | ε=0.5 | ε=1.0 | ε=2.0 |
-|---|---:|---:|---:|---:|---:|---:|
-| f1 | 0 | 0 | 100 | 100 | 100 | 0 |
-| f2 | 0 | 0 | 0 | 0 | 0 | 0 |
-| f3 | 0 | 0 | 0 | 0 | 100 | 0 |
-| f4 | 0 | 0 | 0 | 0 | 0 | 0 |
-| f5 | 0 | 0 | 0 | 0 | 0 | 0 |
-| f6 | 0 | 0 | 0 | 0 | 0 | 0 |
+### Modelagem e algoritmo
 
-| Função | LRS σ=0.05 | σ=0.1 | σ=0.2 | σ=0.5 | σ=0.9 |
-|---|---:|---:|---:|---:|---:|
-| f1 | 1 | 19 | 51 | 91 | 67 |
-| f2 | 71 | 69 | 68 | 52 | 44 |
-| f3 | 0 | 0 | 0 | 0 | 0 |
-| f4 | 0 | 0 | 0 | 0 | 0 |
-| f5 | 10 | 9 | 9 | 7 | 4 |
-| f6 | 1 | 1 | 0 | 0 | 0 |
+- **Representação:** tupla de 8 inteiros em `{1..8}` (uma rainha por coluna, conforme Figura 1 do PDF).
+- **Avaliação:** $f(x) = 28 - h(x)$, onde $h(x)$ é o número de pares atacantes na mesma linha ou diagonal. Problema de **maximização** com ótimo global em $f(x) = 28$ ($h(x) = 0$).
+- **Perturbação local controlada:** sorteia uma única coluna e altera a linha daquela rainha para outra posição distinta em `{1..8}` (vizinhança local de 56 estados dentre os $8^8 = 16.777.216$ arranjos).
+- **Resfriamento e aceitação:** decaimento geométrico $T_{k+1} = \alpha T_k$ (slide 48/108) e aceitação de Metropolis para maximização ($P = e^{\Delta / T}$ quando $\Delta \le 0$).
+- **Parada:** ao encontrar tabuleiro sem ataques (`otimo_encontrado`) ou atingir `max_iterations` (`max_iteracoes`).
 
-Menores valores testados aprovados: **f1/HC ε=0.2**, **f1/LRS σ=0.5** e
-**f3/HC ε=1.0**. Nas demais combinações, nenhum valor testado atingiu o critério.
-A relação não é monotônica: passos maiores podem perder precisão; sigma pequeno
-pode não permitir deslocamento suficiente; funções multimodais podem reter LRS
-em diferentes bacias. Nenhuma dessas observações altera os parâmetros após as
-rodadas ou elimina resultados sem sucesso.
+### Coleta das 92 soluções distintas e custo computacional
 
-## Próximas etapas
+Executado com `semente_base=20261206`, `temperatura_inicial=5.0`, `taxa_resfriamento=0.99` e `max_iteracoes=2000`. Duplicatas exatas são eliminadas mantendo rotações e reflexões que gerem configurações distintas.
 
-8 rainhas, caixeiro-viajante, comparação em 50 dimensões e relatório final
-permanecem fora deste escopo. Todas as alterações e saídas foram feitas localmente;
-a publicação no GitHub fica com o usuário.
+| Métrica | Resultado (`resultados/rainhas/resumo.json`) |
+|---|---:|
+| Soluções distintas encontradas | 92 (100% livres de ataques) |
+| Execuções totais | 527 |
+| Execuções com sucesso | 488 (92,60%) |
+| Soluções duplicadas descartadas | 396 |
+| Execuções sem solução no limite | 39 |
+| Iterações acumuladas | 424.254 (média de 805,04/execução) |
+| Avaliações acumuladas | 424.781 |
+| Tempo total | 5,33 s |
+
+Arquivos gerados: `resultados/rainhas/solucoes_92.csv` e `resultados/rainhas/resumo.json`.
+
+---
+
+## Parte 2.2 — Caixeiro-Viajante 3D com Algoritmo Genético (Issues #10 e #11)
+
+### Base de dados e representação
+
+- **Dataset:** `CaixeiroGruposGA.csv` contém 161 pontos sem cabeçalho (`x, y, z, regiao`):
+  - Região `0`: 1 ponto de origem `(0, 0, 0)`.
+  - Regiões `1`, `2`, `3` e `4`: 40 pontos cada.
+- **Seleção por região:** adotado **$N_{\text{pontos}} = 40$** por região (respeitando $30 < N_{\text{pontos}} < 60$), utilizando todos os **160 pontos de visita + 1 origem**.
+- **Cromossomo e custo:** permutação dos 160 índices sem repetição; o custo $\Psi(x)$ soma as distâncias euclidianas 3D partindo da origem, percorrendo toda a permutação e retornando à origem.
+
+### Operadores e critério de parada
+
+- **População e gerações:** $N = 60$ indivíduos, teto de `500` gerações.
+- **Seleção:** torneio com $n_{st} = 3$ competidores (slide 73/108).
+- **Recombinação:** crossover de dois pontos adaptado a permutações (*Order Crossover / OX1*), com $p_c = 0.90$, propagando o segmento sorteado e completando os demais genes sem repetição.
+- **Mutação:** troca (*swap*) de dois genes distintos com probabilidade $p_m = 1\%$ (`0.01`).
+- **Parada (slide 77/108 — ref. slide 31/61 no enunciado):** encerra ao atingir `max_geracoes` ou custo aceitável $\Psi(x) \le \Psi(x^*) + \epsilon$ (referência independente 2-opt = `1715.74`, limiar aceitável configurado em `6000.0`).
+
+### Avaliação de elitismo e moda de gerações (`experimento_caixeiro.py completo`)
+
+Executado com 15 rodadas pareadas por configuração (`semente_base=20261206`), variando $N_e \in \{0, 1, 2, 5, 10\}$:
+
+| Elitismo ($N_e$) | Atingiram alvo | Taxa de sucesso | Moda de gerações (sucesso) | Média de gerações | Custo médio | Melhor custo | Tempo total |
+|---:|---:|---:|---|---:|---:|---:|---:|
+| **0** | **14/15** | **93,33%** | `[144]` (freq. 2) | **156,14** | **5975,88** | 5932,38 | 13,66 s |
+| 1 | 10/15 | 66,67% | `[106]` (freq. 2) | 160,40 | 6086,25 | 5915,78 | 19,45 s |
+| 2 | 7/15 | 46,67% | Empate (freq. 1) | 185,71 | 6175,67 | 5922,05 | 23,71 s |
+| 5 | 3/15 | 20,00% | Empate (freq. 1) | 314,67 | 6455,45 | 5856,80 | 29,99 s |
+| 10 | 5/15 | 33,33% | Empate (freq. 1) | 259,40 | 6561,42 | 5918,77 | 24,51 s |
+
+**Conclusão observada:** com $p_m = 1\%$ em 160 cidades, a inclusão de elitismo reduziu a diversidade populacional e aumentou a convergência prematura; a configuração sem elitismo ($N_e = 0$) obteve o melhor equilíbrio entre taxa de sucesso, custo médio e tempo.
+
+Arquivos gerados: `resultados/caixeiro/completo/rodadas.csv`, `resumo_elitismo.csv` e `metadados.json`.
+
+---
+
+## Comandos para reproduzir
+
+Execute na raiz do repositório (`av3-ia/`):
+
+```powershell
+# Suíte completa de testes unitários (25 testes: Parte 1 + 8 Rainhas + Caixeiro)
+python -m unittest discover -s tests -v
+
+# Parte 1 — Busca contínua
+python referencias.py
+python experimento.py rapido
+python experimento.py completo
+python experimento.py completo --verificar
+
+# Parte 2.1 — 8 Rainhas (92 soluções)
+python experimento_rainhas.py
+python experimento_rainhas.py --verificar
+
+# Parte 2.2 — Caixeiro-Viajante 3D (GA)
+python experimento_caixeiro.py rapido
+python experimento_caixeiro.py completo
+```
+
+---
+
+## Próximas etapas (para finalizar o trabalho)
+
+1. **Parte 2.3 — Comparação em $n = 50$:**
+   - Minimizar $f(x) = 10n + \sum_{i=1}^{n}(x_i^2 - 10\cos(\pi x_i))$ com $n = 50$ (atenção ao $\pi x_i$ em vez de $2\pi x_i$, e documentar o domínio adotado, ex.: $[-5.12, 5.12]^{50}$).
+   - Implementar **GA não canônico em ponto flutuante** com recombinação **SBX ($\eta = 1$)** (slides 99–101/108) e **mutação gaussiana** (slides 103–104/108), analisando diferentes tamanhos de população ($N$) quanto a convergência e custo computacional.
+   - Comparar o GA com um método de busca de baixo consumo de memória visto em sala (ex.: LRS ou Têmpera Simulada contínua).
+2. **Unificação e limpeza do projeto (`main.py`):**
+   - Atualmente cada etapa possui seu próprio script de execução (`experimento.py`, `experimento_rainhas.py`, `experimento_caixeiro.py`) e arquivos de teste/validação separados em `tests/`.
+   - Ao finalizar a Parte 2.3, criar um **`main.py` único na raiz** para orquestrar a execução de todas as etapas, rodar a validação/testes e auditar os resultados a partir de um único comando (ex.: `python main.py` ou `python main.py --verificar`), limpando eventuais scripts auxiliares ou arquivos temporários antes da entrega final.
+3. **Relatório técnico (Seção 5 do enunciado):**
+   - Consolidar todas as tabelas, gráficos e análises no modelo do curso (Título, Resumo, Introdução, Metodologia, Resultados, Conclusões e Referências).

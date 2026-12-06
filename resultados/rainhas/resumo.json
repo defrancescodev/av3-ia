@@ -1,0 +1,29 @@
+{
+  "python": "3.13.14",
+  "semente_base": 20261206,
+  "formula_semente": "semente_base + indice_execucao (a partir de 0)",
+  "parametros": {
+    "temperatura_inicial": 5.0,
+    "taxa_resfriamento": 0.99,
+    "max_iteracoes": 2000,
+    "max_execucoes": 10000
+  },
+  "custo_computacional": {
+    "solucoes_distintas": 92,
+    "execucoes_totais": 527,
+    "execucoes_com_sucesso": 488,
+    "solucoes_duplicadas": 396,
+    "execucoes_sem_solucao": 39,
+    "taxa_sucesso": 0.925996,
+    "iteracoes_acumuladas": 424254,
+    "avaliacoes_acumuladas": 424781,
+    "tempo_total_segundos": 5.3291,
+    "media_iteracoes_por_execucao": 805.04
+  },
+  "verificacao": {
+    "arquivo": "resultados\\rainhas\\solucoes_92.csv",
+    "total_linhas": 92,
+    "solucoes_distintas": 92,
+    "todas_livres_de_ataques": true
+  }
+}
