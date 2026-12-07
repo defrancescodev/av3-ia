@@ -17,7 +17,7 @@ class AnnealingResult:
     evaluations: int
     final_temperature: float
     stop_reason: str
-    history: tuple[float, ...] = ()  # aptidão do estado atual por iteração
+    history: tuple[float, ...] = ()
 
 
 class SimulatedAnnealing:

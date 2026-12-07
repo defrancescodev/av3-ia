@@ -10,7 +10,6 @@ from problema_50d import LIMITE_INFERIOR, LIMITE_SUPERIOR, f
 class TestFuncao50D(unittest.TestCase):
     def test_minimo_global_e_formula(self):
         self.assertEqual(f(np.zeros(50)), 0.0)
-        # cos(pi) = -1: cada coordenada contribui com 10 + 1 + 10
         self.assertAlmostEqual(f(np.ones(50)), 50 * 21)
 
     def test_avalia_populacao(self):

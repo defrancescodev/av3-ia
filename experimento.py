@@ -15,7 +15,7 @@ from problemas import PROBLEMS
 ALGORITHMS = {"HC": HillClimbing, "LRS": LocalRandomSearch, "GRS": GlobalRandomSearch}
 EPSILONS = (0.05, 0.1, 0.2, 0.5, 1., 2.)
 SIGMAS = (0.05, 0.1, 0.2, 0.5, 0.9)
-MODE_DECIMAL_PLACES = 2  # mesma ordem da tolerância de sucesso
+MODE_DECIMAL_PLACES = 2
 TOLERANCE = 0.01
 REQUIRED_SUCCESS_RATE = 0.90
 

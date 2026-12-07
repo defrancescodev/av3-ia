@@ -14,7 +14,7 @@ class ContinuousResult:
     f_opt: float
     iterations: int
     evaluations: int
-    hist: np.ndarray  # melhor valor conhecido após cada iteração/geração
+    hist: np.ndarray
 
 
 class AlgoritmoGeneticoContinuo:
@@ -53,7 +53,7 @@ class AlgoritmoGeneticoContinuo:
         u = rng.uniform(size=p1.shape)
         expoente = 1.0 / (self.eta + 1.0)
         beta = np.where(u <= 0.5, (2 * u) ** expoente, (1 / (2 * (1 - u))) ** expoente)
-        beta[rng.uniform(size=len(p1)) > self.pc] = 1.0  # par copiado sem recombinar
+        beta[rng.uniform(size=len(p1)) > self.pc] = 1.0
         filhos = np.empty_like(pais)
         filhos[0::2] = 0.5 * ((1 + beta) * p1 + (1 - beta) * p2)
         filhos[1::2] = 0.5 * ((1 - beta) * p1 + (1 + beta) * p2)
@@ -88,7 +88,5 @@ class AlgoritmoGeneticoContinuo:
                 x_opt, f_opt = P[melhor].copy(), float(aptidao[melhor])
             hist.append(f_opt)
 
-        # A elite já era conhecida, mas é contada como filho descartado:
-        # cada geração faz exatamente `populacao` avaliações.
         evaluations = self.populacao * (self.max_geracoes + 1)
         return ContinuousResult(x_opt, f_opt, self.max_geracoes, evaluations, np.array(hist))

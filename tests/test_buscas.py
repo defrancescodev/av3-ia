@@ -58,7 +58,7 @@ class TestAlgorithms(unittest.TestCase):
         r = HillClimbing(epsilon=0.1, max_iterations=1, patience=None).run(p, seed=7)
         self.assertEqual(seen[0], (-2, -2))
         self.assertEqual(r.evaluations, len(seen))
-        self.assertTrue(1 < r.evaluations <= 17)  # inicial + vizinhos dentro da caixa
+        self.assertTrue(1 < r.evaluations <= 17)
         self.assertTrue(all(abs(x+2) <= 0.1+1e-14 for point in seen[1:] for x in point))
         self.assertAlmostEqual(r.objective_value, max(sum(point) for point in seen))
 

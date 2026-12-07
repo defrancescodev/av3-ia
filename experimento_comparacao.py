@@ -17,8 +17,6 @@ MODES = {
     "rapido": {"trials": 2, "populations": (20, 50), "generations": 100},
     "completo": {"trials": 10, "populations": (20, 50, 100, 200, 400), "generations": 1000},
 }
-# População considerada o melhor equilíbrio; a Têmpera usa o mesmo orçamento
-# de avaliações das configurações indicadas aqui.
 SA_BUDGET_POPULATIONS = (50, 100)
 GA_PARAMETERS = {"torneio": 3, "pc": 0.9, "eta": 1.0, "pm": 0.01, "sigma": 1.0, "elite": 2}
 SA_PARAMETERS = {"T_inicial": 100.0, "T_final": 1e-3, "sigma": 1.0, "epsilon": 1}
@@ -66,20 +64,17 @@ def run_experiment(destination, mode="completo", base_seed=20261206):
     groups = []
     for population in config["populations"]:
         ga = AlgoritmoGeneticoContinuo(population, config["generations"], **GA_PARAMETERS)
-        # pais + filhos em memória a cada geração
         groups.append((f"GA N={population}", ga, 2 * population, population))
     for population in SA_BUDGET_POPULATIONS:
         if population in config["populations"]:
             budget = population * (config["generations"] + 1)
             sa = TemperaSimuladaContinua(budget - 1, **SA_PARAMETERS)
-            # estado atual, candidato e melhor
             groups.append((f"TS {budget} aval.", sa, 3, 1))
 
     for label, algorithm, vectors, step in groups:
         group_rows, summary, history = run_group(label, algorithm, vectors, config["trials"], base_seed)
         rows.extend(group_rows)
         summaries.append(summary)
-        # abscissa em número de avaliações, reduzida a no máximo ~500 pontos
         stride = max(1, len(history) // 500)
         idx = np.append(np.arange(0, len(history) - 1, stride), len(history) - 1)
         evaluations = (idx + 1) * step if label.startswith("GA") else idx + 1

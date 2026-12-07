@@ -29,7 +29,6 @@ class TestOitoRainhasTemperaSimulada(unittest.TestCase):
         self.assertGreaterEqual(summary.elapsed_seconds, 0.0)
 
     def test_preserva_rotacoes_e_reflexoes_distintas(self):
-        # Reflexão vertical de uma solução válida gera outra configuração distinta
         sol = (1, 5, 8, 6, 3, 7, 2, 4)
         reflexao = tuple(9 - r for r in sol)
         self.assertNotEqual(sol, reflexao)
@@ -39,7 +38,6 @@ class TestOitoRainhasTemperaSimulada(unittest.TestCase):
 
 
     def test_figura_1_pdf(self):
-        # Exemplo da Figura 1 do enunciado: x = [5, 1, 4, 2, 6, 1, 4, 7] -> h=7, f=21
         board = (5, 1, 4, 2, 6, 1, 4, 7)
         self.assertTrue(is_valid_board(board))
         self.assertEqual(count_attacking_pairs(board), 7)

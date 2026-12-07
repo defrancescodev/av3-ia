@@ -114,7 +114,6 @@ def rainhas():
     ax.grid(False)
     ax.set_title("x = [" + " ".join(map(str, board)) + "]")
 
-    # primeira execução registrada desse tabuleiro
     parameters = summary["parametros"]
     solver = SimulatedAnnealing(parameters["temperatura_inicial"], parameters["taxa_resfriamento"],
                                 max_iterations=parameters["max_iteracoes"])

@@ -13,10 +13,8 @@ from pathlib import Path
 from algorithms.algoritmo_genetico_caixeiro import TSPGeneticAlgorithm
 from caixeiro import DEFAULT_CSV_PATH, DEFAULT_POINTS_PER_REGION, TSPProblem
 
-# Custo aceitável: Psi(x) <= (1 + TOLERANCE_FACTOR) * Psi_referencia,
-# sendo Psi_referencia o custo de TSPProblem.reference_route() (vizinho + 2-opt).
 TOLERANCE_FACTOR = 0.6
-ELITISM_CONFIGS = (0, 1)  # sem e com elitismo
+ELITISM_CONFIGS = (0, 1)
 GENERATION_CLASS_WIDTH = 500
 MODES = {
     "rapido": {"trials": 2, "population_size": 60, "max_generations": 200},
@@ -101,7 +99,6 @@ def run_experiment(
         t_group = 0.0
 
         jobs = [(problem, ga, trial, base_seed + trial) for trial in range(trials)]
-        # metade dos núcleos por padrão, para não travar a máquina
         with ProcessPoolExecutor(max_workers=workers or max(1, (os.cpu_count() or 2) // 2)) as pool:
             outcomes = list(pool.map(_run_trial, jobs))
 

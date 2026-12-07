@@ -5,7 +5,7 @@ from dataclasses import dataclass
 Board = tuple[int, ...]
 
 BOARD_SIZE = 8
-MAX_PAIRS = BOARD_SIZE * (BOARD_SIZE - 1) // 2  # 28 pares possíveis
+MAX_PAIRS = BOARD_SIZE * (BOARD_SIZE - 1) // 2
 
 
 def is_valid_board(board: Board) -> bool:

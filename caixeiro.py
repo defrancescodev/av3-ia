@@ -161,7 +161,6 @@ class TSPProblem:
             route.append(nearest)
             left.remove(nearest)
 
-        # 2-opt sobre o ciclo fechado; a posição 0 representa a origem.
         tour = [-1] + route
 
         def dist(a, b):

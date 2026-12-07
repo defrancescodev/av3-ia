@@ -42,7 +42,6 @@ def main():
     mode = "rapido" if args.rapido else "completo"
     run("referencias.py")
     run("experimento.py", mode)
-    # a coleta das 92 soluções é curta e não tem modo reduzido
     run("experimento_rainhas.py")
     run("experimento_caixeiro.py", mode)
     run("experimento_comparacao.py", mode)

@@ -35,9 +35,6 @@ class TestCaixeiroViajante(unittest.TestCase):
                 TSPProblem.from_csv(DEFAULT_CSV_PATH, points_per_region=invalid_n)
 
     def test_custo_exemplo_pequeno_com_retorno_a_origem(self):
-        # Origem (0,0,0), P0=(3,0,0), P1=(3,4,0), P2=(0,4,0)
-        # Rota (0,1,2): 3 + 4 + 3 + 4 = 14.0
-        # Rota (0,2,1): 3 + 5 + 3 + 5 = 16.0
         problem = TSPProblem(
             TSPPoint(0, 0.0, 0.0, 0.0, 0),
             (
@@ -56,7 +53,6 @@ class TestCaixeiroViajante(unittest.TestCase):
         self.assertTrue(problem.is_valid_route(route))
         self.assertGreater(problem.route_cost(route), 0.0)
 
-        # Rota com gene duplicado e rota com tamanho incorreto devem ser rejeitadas
         duplicated = (0, 0) + tuple(range(2, problem.num_points))
         self.assertFalse(problem.is_valid_route(duplicated))
         with self.assertRaises(ValueError):

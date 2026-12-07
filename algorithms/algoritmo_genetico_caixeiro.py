@@ -16,7 +16,7 @@ class TSPGeneticResult:
     evaluations: int
     target_reached: bool
     stop_reason: str
-    history: tuple[float, ...] = ()  # melhor custo conhecido por geração
+    history: tuple[float, ...] = ()
 
 
 class TSPGeneticAlgorithm:
